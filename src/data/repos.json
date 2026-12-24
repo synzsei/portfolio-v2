@@ -1,0 +1,52 @@
+[
+  {
+    "name": "portfolio-v2",
+    "html_url": "https://github.com/synzsei/portfolio-v2",
+    "description": null,
+    "homepage": null,
+    "language": "TypeScript",
+    "topics": [],
+    "fork": false,
+    "created_at": "2026-12-24T08:33:52Z"
+  },
+  {
+    "name": "ecommerce-admin-dashboard",
+    "html_url": "https://github.com/synzsei/ecommerce-admin-dashboard",
+    "description": null,
+    "homepage": null,
+    "language": "TypeScript",
+    "topics": [],
+    "fork": false,
+    "created_at": "2026-12-24T07:34:41Z"
+  },
+  {
+    "name": "animated-budget-tracker",
+    "html_url": "https://github.com/synzsei/animated-budget-tracker",
+    "description": null,
+    "homepage": null,
+    "language": null,
+    "topics": [],
+    "fork": false,
+    "created_at": "2026-12-24T05:57:33Z"
+  },
+  {
+    "name": "synz-hub",
+    "html_url": "https://github.com/synzsei/synz-hub",
+    "description": "Project management for small teams",
+    "homepage": "https://synz-hub.vercel.app",
+    "language": "TypeScript",
+    "topics": [],
+    "fork": false,
+    "created_at": "2026-12-23T13:35:44Z"
+  },
+  {
+    "name": "faith-connect",
+    "html_url": "https://github.com/synzsei/faith-connect",
+    "description": null,
+    "homepage": null,
+    "language": "TypeScript",
+    "topics": [],
+    "fork": false,
+    "created_at": "2026-12-23T09:25:27Z"
+  }
+]

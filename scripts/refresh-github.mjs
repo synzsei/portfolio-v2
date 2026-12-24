@@ -6,10 +6,11 @@ async function get(url) {
   if (!r.ok) throw new Error(url + ' returned ' + r.status)
   return r.text()
 }
-const [html, account, activity] = await Promise.all([
+const [html, account, activity, list] = await Promise.all([
   get('https://github.com/users/' + user + '/contributions'),
   get('https://api.github.com/users/' + user),
   get('https://api.github.com/users/' + user + '/events/public'),
+  get('https://api.github.com/users/' + user + '/repos?sort=created&per_page=100'),
 ])
 const { public_repos: repos, followers, login, name } = JSON.parse(account)
 const events = JSON.parse(activity)
@@ -44,5 +45,20 @@ await writeFile(
     null,
     1,
   ) + '\n',
+)
+// The project list to show when a visitor's browser can't reach GitHub.
+const saved = JSON.parse(list).map((r) => ({
+  name: r.name,
+  html_url: r.html_url,
+  description: r.description,
+  homepage: r.homepage,
+  language: r.language,
+  topics: r.topics,
+  fork: r.fork,
+  created_at: r.created_at,
+}))
+await writeFile(
+  new URL('../src/data/repos.json', import.meta.url),
+  JSON.stringify(saved, null, 2) + '\n',
 )
 console.log(login, dates.at(-1), expected)

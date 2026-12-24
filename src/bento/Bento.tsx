@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import {
   Activity,
   ArrowUpRight,
@@ -37,10 +37,12 @@ import {
   siShopify,
 } from 'simple-icons'
 import { Brand } from '../components/Brand'
-import { profile, projects, stack, experience } from '../data/portfolio'
+import { profile, stack, experience } from '../data/portfolio'
+import { useProjects } from '../data/useProjects'
 import data from './bento-data.json'
 import { Mascot, ProjectScene, ProjectStack } from './ProjectPixels'
 import { useVisitors } from './useVisitors'
+import { deal } from './deal'
 import brandSvg from './bento-mark.svg?raw'
 import './bento.css'
 
@@ -106,18 +108,6 @@ for (const d of dates) {
 }
 const bestStart = dates[dates.indexOf(bestEnd) - best + 1]
 const github = 'https://github.com/' + data.login
-const titles = [
-  'FS Deluxe',
-  'ByteHive',
-  'YT Clone',
-  'WordPress',
-  'Shopify',
-  'Synz Hub',
-  'FaithConnect',
-  'Store Admin',
-  'Tally',
-]
-const order = [1, 0, 4, 3, 2, 5, 6, 7, 8]
 const views = ['Overview', 'Projects', 'Activity']
 const keys = ['A', 'B', 'C']
 const newView = () =>
@@ -131,7 +121,7 @@ type Panel =
   | 'day'
   | 'about'
   | 'stats'
-  | number
+  | { project: string }
   | null
 type Open = (v: Panel) => void
 const ext = { target: '_blank', rel: 'noreferrer' }
@@ -264,35 +254,38 @@ function Heatmap({ pick }: { pick: (d: string) => void }) {
   )
 }
 function Feature({ open }: { open: Open }) {
-  const [index, set] = useState(0)
-  const id = order[index]
+  // The tile has room for nine dots.
+  const projects = useProjects().projects.slice(0, 9)
+  const [id, set] = useState('')
+  const project = projects.find((p) => p.id === id) ?? projects[0]
+  const show = () => open({ project: project.id })
   return (
-    <article className={'tile feature project-' + id}>
+    <article className="tile feature" style={{ '--project': project.color } as CSSProperties}>
       <div className="head">
         <h2>
           <Folder />
           Featured work
         </h2>
-        <button className="circle" onClick={() => open(id)} aria-label="Open featured project">
+        <button className="circle" onClick={show} aria-label="Open featured project">
           <ArrowUpRight />
         </button>
       </div>
-      <button className="featureMain" onClick={() => open(id)} key={id}>
+      <button className="featureMain" onClick={show} key={project.id}>
         <span className="projectTitle">
-          <strong>{titles[id]}</strong>
-          <span>{projects[id].category}</span>
+          <strong>{project.title}</strong>
+          <span>{project.category}</span>
         </span>
-        <ProjectScene id={id} />
+        <ProjectScene project={project} />
       </button>
       <div className="featureFoot">
-        <ProjectStack id={id} compact />
+        <ProjectStack project={project} compact />
         <div className="dots">
-          {order.map((n, i) => (
+          {projects.map((p) => (
             <button
-              key={n}
-              aria-label={'Show ' + titles[n]}
-              aria-pressed={i === index}
-              onClick={() => set(i)}
+              key={p.id}
+              aria-label={'Show ' + p.title}
+              aria-pressed={p === project}
+              onClick={() => set(p.id)}
             >
               <i />
             </button>
@@ -354,6 +347,7 @@ function Calendar({ pick }: { pick: (day: string) => void }) {
 }
 const months = Array.from(new Set(dates.map((d) => d.slice(0, 7)))).slice(-12)
 function Stats({ open }: { open: Open }) {
+  const { repos } = useProjects()
   const [period, set] = useState<number | null>(null)
   const totals = months.map((m) => sum(dates.filter((d) => d.startsWith(m))))
   const points = totals.map((v, i) => [i * 30, 73 - (v * 63) / Math.max(1, ...totals)])
@@ -377,7 +371,7 @@ function Stats({ open }: { open: Open }) {
       </div>
       <div className="figures">
         <div>
-          <strong>{data.repos}</strong>Public repos
+          <strong>{repos}</strong>Public repos
         </div>
         <div>
           <strong>{data.followers}</strong>Followers
@@ -659,16 +653,36 @@ function VisitorDetails({ visitors }: { visitors: ReturnType<typeof useVisitors>
 }
 
 function Detail({ panel, day }: { panel: Panel; day: string }) {
-  if (typeof panel === 'number') {
-    const p = projects[panel]
+  const { projects, repos } = useProjects()
+  if (panel && typeof panel === 'object') {
+    const p = projects.find((item) => item.id === panel.project)
+    if (!p) return <p>This project is no longer public.</p>
     return (
       <>
-        <ProjectScene id={panel} />
+        <ProjectScene project={p} />
         <small>{p.category}</small>
-        <h2>{titles[panel]}</h2>
+        <h2>{p.title}</h2>
         <p>{p.description}</p>
-        <h3>Tech stack</h3>
-        <ProjectStack id={panel} />
+        {p.tools.length > 0 && (
+          <>
+            <h3>Tech stack</h3>
+            <ProjectStack project={p} />
+          </>
+        )}
+        {p.repo && (
+          <div className="actions">
+            {p.url && (
+              <a className="primary" href={p.url} {...ext}>
+                Visit project
+                <ArrowUpRight />
+              </a>
+            )}
+            <a className={p.url ? 'secondary' : 'primary'} href={p.repoUrl} {...ext}>
+              <Brand icon={siGithub} />
+              Source code
+            </a>
+          </div>
+        )}
       </>
     )
   }
@@ -732,7 +746,7 @@ function Detail({ panel, day }: { panel: Panel; day: string }) {
             {total} contributions across {dates.filter((d) => count(d)).length} active days.
           </p>
           <p>
-            {data.repos} public repositories · {data.followers} followers
+            {repos} public repositories · {data.followers} followers
           </p>
           {months
             .slice()
@@ -758,17 +772,18 @@ function Detail({ panel, day }: { panel: Panel; day: string }) {
   )
 }
 function Work({ open }: { open: Open }) {
+  const { projects } = useProjects()
   return (
     <div className="workGrid">
-      {order.map((i) => (
-        <button key={i} className="tile work" onClick={() => open(i)}>
-          <ProjectScene id={i} />
+      {projects.map((p) => (
+        <button key={p.id} className="tile work" onClick={() => open({ project: p.id })}>
+          <ProjectScene project={p} />
           <div className="workBody">
             <h2>
-              {titles[i]} <ArrowUpRight />
+              {p.title} <ArrowUpRight />
             </h2>
-            <p>{projects[i].description}</p>
-            <ProjectStack id={i} />
+            <p>{p.description}</p>
+            <ProjectStack project={p} />
           </div>
         </button>
       ))}
@@ -808,6 +823,11 @@ export function Bento() {
     ...get('style', {}),
     ...(systemMotion.matches ? { motion: false } : {}),
   }))
+  const board = useRef<HTMLElement>(null)
+  const [animated] = useState(style.motion)
+  useLayoutEffect(() => {
+    if (animated) return deal(board.current!)
+  }, [animated])
   const [panel, open] = useState<Panel>(null)
   const [day, setDay] = useState(last)
   const [read, mark] = useState<string[]>(() =>
@@ -911,7 +931,7 @@ export function Bento() {
             </button>
           </div>
         </header>
-        <main key={view} className={'view' + view}>
+        <main key={view} ref={board} className={'view' + view}>
           {view === 1 ? (
             <Work open={open} />
           ) : (

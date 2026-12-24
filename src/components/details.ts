@@ -5,6 +5,6 @@ export type Detail =
   | 'stack'
   | 'projects'
   | 'experience'
-  | { project: number }
+  | { project: string }
   | { skill: number }
 export type Open = (detail: Detail) => void

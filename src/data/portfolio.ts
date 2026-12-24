@@ -1,3 +1,5 @@
+import type { Project } from './projects'
+
 export const profile = {
   name: 'Dave',
   role: 'Full Stack Developer',
@@ -32,18 +34,14 @@ export const stack = [
   ['Shopify', 'Liquid templates and storefronts'],
 ] as const
 
-export const projects = [
+// Entries with a `repo` replace that repository's GitHub details. Repositories without an entry
+// appear on their own. The site orders them by date, see mergeProjects.
+export const projects: Project[] = [
   {
-    name: 'FS Deluxe Ecommerce',
-    category: 'Ecommerce management',
-    art: '/art/board.webp',
-    description:
-      'A centralized control center for merchants to track inventory, process orders, and review sales analytics.',
-    tools: ['JavaScript', 'React / Next.js', 'Node.js', 'Tailwind CSS', 'PostgreSQL'],
-    repoUrl: 'https://github.com/deyvtech/pern-ecommerce.git',
-  },
-  {
+    id: 'bytehive',
     name: 'ByteHive',
+    title: 'ByteHive',
+    color: '#7760ed',
     category: 'Community Q&A',
     art: '/art/orbit.webp',
     description:
@@ -53,7 +51,44 @@ export const projects = [
     repoUrl: 'https://github.com/deyvtech/ByteHive.git',
   },
   {
+    id: 'fs-deluxe',
+    name: 'FS Deluxe Ecommerce',
+    title: 'FS Deluxe',
+    color: '#f4bc24',
+    category: 'Ecommerce management',
+    art: '/art/board.webp',
+    description:
+      'A centralized control center for merchants to track inventory, process orders, and review sales analytics.',
+    tools: ['JavaScript', 'React / Next.js', 'Node.js', 'Tailwind CSS', 'PostgreSQL'],
+    repoUrl: 'https://github.com/deyvtech/pern-ecommerce.git',
+  },
+  {
+    id: 'shopify',
+    name: 'Custom_Shopify_Build',
+    title: 'Shopify',
+    color: '#7cbd40',
+    category: 'Shopify landing pages',
+    art: '/art/prism.webp',
+    description:
+      'Custom Shopify landing pages built from Figma mockups using Liquid, HTML, CSS, and JavaScript, with particular attention to mobile shopping.',
+    tools: ['Shopify'],
+  },
+  {
+    id: 'wordpress',
+    name: 'WordPress_Build',
+    title: 'WordPress',
+    color: '#258fdc',
+    category: 'Custom WordPress theme',
+    art: '/art/recall.webp',
+    description:
+      'A custom WordPress theme built from high-fidelity Figma designs, with responsive layouts and CSS tailored to the mockups.',
+    tools: ['WordPress'],
+  },
+  {
+    id: 'yt-clone',
     name: 'YT_Clone',
+    title: 'YT Clone',
+    color: '#ff6368',
     category: 'Video platform',
     art: '/art/pulse.webp',
     description: 'A YouTube-inspired media hub for browsing and watching videos.',
@@ -62,23 +97,11 @@ export const projects = [
     repoUrl: 'https://github.com/deyvtech/Youtube-Clone.git',
   },
   {
-    name: 'WordPress_Build',
-    category: 'Custom WordPress theme',
-    art: '/art/recall.webp',
-    description:
-      'A custom WordPress theme built from high-fidelity Figma designs, with responsive layouts and CSS tailored to the mockups.',
-    tools: ['WordPress'],
-  },
-  {
-    name: 'Custom_Shopify_Build',
-    category: 'Shopify landing pages',
-    art: '/art/prism.webp',
-    description:
-      'Custom Shopify landing pages built from Figma mockups using Liquid, HTML, CSS, and JavaScript, with particular attention to mobile shopping.',
-    tools: ['Shopify'],
-  },
-  {
+    id: 'synz-hub',
     name: 'Synz Hub',
+    title: 'Synz Hub',
+    color: '#1fa7a0',
+    repo: 'synz-hub',
     category: 'Project management',
     art: '/art/kanban.svg',
     description:
@@ -88,7 +111,11 @@ export const projects = [
     repoUrl: 'https://github.com/synzsei/synz-hub',
   },
   {
+    id: 'faith-connect',
     name: 'FaithConnect',
+    title: 'FaithConnect',
+    color: '#e0833a',
+    repo: 'faith-connect',
     category: 'Church community app',
     art: '/art/halo.svg',
     description:
@@ -97,7 +124,11 @@ export const projects = [
     repoUrl: 'https://github.com/synzsei/faith-connect',
   },
   {
+    id: 'store-admin',
     name: 'Ecommerce Admin Dashboard',
+    title: 'Store Admin',
+    color: '#d65bb0',
+    repo: 'ecommerce-admin-dashboard',
     category: 'Store back office',
     art: '/art/bars.svg',
     description:
@@ -106,7 +137,11 @@ export const projects = [
     repoUrl: 'https://github.com/synzsei/ecommerce-admin-dashboard',
   },
   {
+    id: 'tally',
     name: 'Tally',
+    title: 'Tally',
+    color: '#4d7cf3',
+    repo: 'animated-budget-tracker',
     category: 'Animated budget tracker',
     art: '/art/vox.webp',
     description:
@@ -120,16 +155,16 @@ export const specialties = [
   {
     name: 'Full-Stack Development',
     text: 'I build interfaces and the underlying data flows for apps like merchant dashboards and community forums.',
-    project: 0,
+    project: 'fs-deluxe',
   },
   {
     name: 'WordPress Development',
     text: 'I translate Figma designs into responsive WordPress themes and use Advanced Custom Fields to give clients control over their content.',
-    project: 3,
+    project: 'wordpress',
   },
   {
     name: 'Shopify Development',
     text: 'I build custom storefront sections and landing pages with Liquid and use JavaScript and REST APIs for features such as AJAX carts.',
-    project: 4,
+    project: 'shopify',
   },
 ]

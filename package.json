@@ -8,6 +8,7 @@
     "bento:serve": "npm run build && vite preview --host 127.0.0.1 --port 5194 --strictPort",
     "refresh:github": "node scripts/refresh-github.mjs",
     "test:visitors": "node --test server/visitors.test.mjs",
+    "test:projects": "node --test src/data/projects.test.mjs",
     "build": "tsc -b && vite build",
     "lint": "oxlint",
     "preview": "vite preview"

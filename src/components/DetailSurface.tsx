@@ -15,7 +15,8 @@ import {
   X,
 } from 'lucide-react'
 import { siGithub } from 'simple-icons'
-import { profile, projects, specialties, stack } from '../data/portfolio'
+import { profile, specialties, stack } from '../data/portfolio'
+import { useProjects } from '../data/useProjects'
 import { Brand } from './Brand'
 import { Jobs } from './Jobs'
 import { StackList } from './StackList'
@@ -75,6 +76,7 @@ function Contact() {
 }
 
 function Details({ detail, open }: { detail: Detail; open: Open }) {
+  const { projects } = useProjects()
   if (detail === 'expertise') return <Expertise open={open} />
   if (detail === 'resume')
     return (
@@ -127,8 +129,8 @@ function Details({ detail, open }: { detail: Detail; open: Open }) {
     return (
       <>
         <h2>All Projects</h2>
-        {projects.map((p, i) => (
-          <button key={p.name} className="project-row" onClick={() => open({ project: i })}>
+        {projects.map((p) => (
+          <button key={p.id} className="project-row" onClick={() => open({ project: p.id })}>
             <img src={p.art} alt="" />
             <span>
               <strong>{p.name}</strong>
@@ -146,13 +148,14 @@ function Details({ detail, open }: { detail: Detail; open: Open }) {
         <h2>{skill.name}</h2>
         <p>{skill.text}</p>
         <button className="secondary" onClick={() => open({ project: skill.project })}>
-          Explore {projects[skill.project].name}
+          Explore {projects.find((p) => p.id === skill.project)?.name}
           <ArrowRight />
         </button>
       </>
     )
   }
-  const p = projects[detail.project]
+  const p = projects.find((item) => item.id === detail.project)
+  if (!p) return <p>This project is no longer public.</p>
   return (
     <>
       <img className="cover" alt="" src={p.art} />

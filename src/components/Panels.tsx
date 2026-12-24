@@ -8,7 +8,8 @@ import {
   Mail,
   UserRound,
 } from 'lucide-react'
-import { profile, projects } from '../data/portfolio'
+import { profile } from '../data/portfolio'
+import { useProjects } from '../data/useProjects'
 import { chapters } from '../three/layout'
 import { Jobs } from './Jobs'
 import { StackList } from './StackList'
@@ -27,6 +28,7 @@ export function Panels({
   back: () => void
   path: { detail: Detail }[]
 }) {
+  const { projects } = useProjects()
   const resume = (
     <button className="secondary" onClick={() => open('resume')}>
       <FileText />
@@ -46,8 +48,8 @@ export function Panels({
     </>,
     <>
       <div className="gallery">
-        {projects.slice(0, 3).map((p, i) => (
-          <button className="project" key={p.name} onClick={() => open({ project: i })}>
+        {projects.slice(0, 3).map((p) => (
+          <button className="project" key={p.id} onClick={() => open({ project: p.id })}>
             <img src={p.art} alt="" />
             <span>
               <strong>{p.name}</strong>

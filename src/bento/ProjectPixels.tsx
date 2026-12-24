@@ -14,9 +14,9 @@ import {
   siExpo,
   siHono,
 } from 'simple-icons'
-import { Droplet } from 'lucide-react'
+import { CodeXml, Droplet } from 'lucide-react'
 import { Brand } from '../components/Brand'
-import { projects } from '../data/portfolio'
+import type { Project } from '../data/projects'
 
 function Cat() {
   return (
@@ -81,11 +81,11 @@ const tools: Record<string, typeof siReact> = {
   Expo: siExpo,
   Hono: siHono,
 }
-export function ProjectStack({ id, compact = false }: { id: number; compact?: boolean }) {
-  const names = projects[id].tools.flatMap((t) => t.split(' / '))
+export function ProjectStack({ project, compact }: { project: Project; compact?: boolean }) {
+  const names = project.tools.flatMap((t) => t.split(' / '))
   // Additional languages explicitly mentioned in the project descriptions.
-  if (id === 3) names.push('CSS')
-  if (id === 4) names.push('Liquid', 'HTML', 'CSS', 'JavaScript')
+  if (project.id === 'wordpress') names.push('CSS')
+  if (project.id === 'shopify') names.push('Liquid', 'HTML', 'CSS', 'JavaScript')
   return (
     <span
       className={'projectStack' + (compact ? ' compact' : '')}
@@ -104,7 +104,7 @@ export function ProjectStack({ id, compact = false }: { id: number; compact?: bo
               } as React.CSSProperties
             }
           >
-            {icon ? <Brand icon={icon} /> : <Droplet />}
+            {icon ? <Brand icon={icon} /> : t === 'Liquid' ? <Droplet /> : <CodeXml />}
             {!compact && t}
           </span>
         )
@@ -350,11 +350,47 @@ function Vessel() {
     </>
   )
 }
-const scenes = [Orders, Forum, Video, Editor, Shop, Board, Church, Dashboard, Vessel]
-export function ProjectScene({ id }: { id: number }) {
-  const Scene = scenes[id]
+// Any repository without its own scene.
+function Code() {
   return (
-    <span className={'projectScene project-' + id} aria-hidden="true">
+    <>
+      <g transform="translate(0 9)">
+        <Cat />
+      </g>
+      <path fill="#242942" d="M41 12h48v44H41z" />
+      <path fill="#363f64" d="M43 14h44v6H43z" />
+      <path fill="#ff6371" d="M45 16h2v2h-2z" />
+      <path fill="#ffda8b" d="M49 16h2v2h-2z" />
+      <path fill="#7cbd40" d="M53 16h2v2h-2z" />
+      <path fill="currentColor" d="M47 25h8v2h-8zM51 30h12v2H51zM51 35h7v2h-7zM47 45h8v2h-8z" />
+      <path fill="#d9e1fa" d="M58 25h14v2H58zM66 30h9v2h-9zM61 35h16v2H61zM51 40h18v2H51z" />
+      <path className="dot" fill="#fff" d="M58 45h3v3h-3z" />
+      <g className="bag">
+        <path
+          fill="#ffda8b"
+          stroke="#1b2037"
+          strokeWidth="2"
+          d="M77 3h4v4h5v4h-3v3h2v5h-4v-2h-4v2h-4v-5h2v-3h-3V7h5z"
+        />
+      </g>
+    </>
+  )
+}
+const scenes: Record<string, () => React.JSX.Element> = {
+  'fs-deluxe': Orders,
+  bytehive: Forum,
+  'yt-clone': Video,
+  wordpress: Editor,
+  shopify: Shop,
+  'synz-hub': Board,
+  'faith-connect': Church,
+  'store-admin': Dashboard,
+  tally: Vessel,
+}
+export function ProjectScene({ project }: { project: Project }) {
+  const Scene = scenes[project.id] ?? Code
+  return (
+    <span className="projectScene" style={{ '--project': project.color } as React.CSSProperties} aria-hidden="true">
       <svg viewBox="0 0 94 68" shapeRendering="crispEdges">
         <path opacity=".15" fill="currentColor" d="M10 59h75v3H10zM16 62h60v2H16z" />
         <path
