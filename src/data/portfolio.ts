@@ -48,7 +48,6 @@ export const projects: Project[] = [
       'A full-stack Q&A platform with a community forum, personalized dashboards, a reputation system, and real-time content delivery.',
     tools: ['React / Next.js', 'Tailwind CSS', 'MongoDB'],
     url: 'https://byte-hive.vercel.app/',
-    repoUrl: 'https://github.com/deyvtech/ByteHive.git',
   },
   {
     id: 'fs-deluxe',
@@ -60,7 +59,6 @@ export const projects: Project[] = [
     description:
       'A centralized control center for merchants to track inventory, process orders, and review sales analytics.',
     tools: ['JavaScript', 'React / Next.js', 'Node.js', 'Tailwind CSS', 'PostgreSQL'],
-    repoUrl: 'https://github.com/deyvtech/pern-ecommerce.git',
   },
   {
     id: 'shopify',
@@ -94,7 +92,6 @@ export const projects: Project[] = [
     description: 'A YouTube-inspired media hub for browsing and watching videos.',
     tools: ['JavaScript', 'React / Next.js', 'Tailwind CSS'],
     url: 'https://youtube-clone-eta-kohl.vercel.app/',
-    repoUrl: 'https://github.com/deyvtech/Youtube-Clone.git',
   },
   {
     id: 'synz-hub',
