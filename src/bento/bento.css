@@ -418,6 +418,18 @@ em {
 .project-4 {
   --project: #7cbd40;
 }
+.project-5 {
+  --project: #1fa7a0;
+}
+.project-6 {
+  --project: #e0833a;
+}
+.project-7 {
+  --project: #d65bb0;
+}
+.project-8 {
+  --project: #4d7cf3;
+}
 .projectScene {
   color: var(--project);
   display: grid;
@@ -1464,5 +1476,14 @@ input[type='checkbox'] {
   11%,
   33% {
     translate: 0 -2px;
+  }
+}
+/* Three columns leave the stack tile alone on the last row, so it fills it. */
+@media (min-width: 956px) {
+  .workGrid .tech {
+    grid-column: 1/-1;
+  }
+  .workGrid .brands {
+    grid-template-columns: repeat(9, 1fr);
   }
 }

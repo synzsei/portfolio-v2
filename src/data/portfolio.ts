@@ -6,7 +6,7 @@ export const profile = {
   location: 'UTC+8 (Remote)',
   timeZone: 'Asia/Manila',
   email: 'kingnorway17@gmail.com',
-  github: 'https://github.com/deyvtech',
+  github: 'https://github.com/synzsei',
   resume: '/my-cv.pdf',
 }
 
@@ -76,6 +76,43 @@ export const projects = [
     description:
       'Custom Shopify landing pages built from Figma mockups using Liquid, HTML, CSS, and JavaScript, with particular attention to mobile shopping.',
     tools: ['Shopify'],
+  },
+  {
+    name: 'Synz Hub',
+    category: 'Project management',
+    art: '/art/kanban.svg',
+    description:
+      'A project management app where small teams organize their work into projects and track each task from start to finish.',
+    tools: ['TypeScript', 'React / Next.js', 'Tailwind CSS', 'PostgreSQL'],
+    url: 'https://synz-hub.vercel.app',
+    repoUrl: 'https://github.com/synzsei/synz-hub',
+  },
+  {
+    name: 'FaithConnect',
+    category: 'Church community app',
+    art: '/art/halo.svg',
+    description:
+      'An Android app that gives each church a private community, with member roles, announcements, events, and RSVPs. In development.',
+    tools: ['TypeScript', 'React Native', 'Expo', 'Hono', 'PostgreSQL'],
+    repoUrl: 'https://github.com/synzsei/faith-connect',
+  },
+  {
+    name: 'Ecommerce Admin Dashboard',
+    category: 'Store back office',
+    art: '/art/bars.svg',
+    description:
+      'A back office for a single online store, designed to bring products, orders, customers, and sales figures together with role-based staff access. In development.',
+    tools: ['TypeScript', 'React / Next.js', 'Tailwind CSS', 'PostgreSQL'],
+    repoUrl: 'https://github.com/synzsei/ecommerce-admin-dashboard',
+  },
+  {
+    name: 'Tally',
+    category: 'Animated budget tracker',
+    art: '/art/vox.webp',
+    description:
+      'A personal budget tracker for iOS and Android, designed so each expense drops into a vessel that fills as the budget is spent. In development.',
+    tools: ['TypeScript', 'React Native', 'Expo', 'PostgreSQL'],
+    repoUrl: 'https://github.com/synzsei/animated-budget-tracker',
   },
 ]
 

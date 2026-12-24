@@ -12,7 +12,7 @@ Run `npm run test:visitors` to test IP deduplication, storage and the 60-second 
 
 The bottom navigation switches between Overview, Projects and Activity. The header opens notifications and Theme Studio. Theme and read state stay in browser storage. Project art and stack labels live in [ProjectPixels.tsx](src/bento/ProjectPixels.tsx).
 
-The [GitHub snapshot](src/bento/bento-data.json) contains public contribution data and activity for [synzcode](https://github.com/synzcode). Run `npm run refresh:github` and commit the resulting JSON to refresh the site. No GitHub credentials are needed. The displayed date is the final day in the snapshot.
+The [GitHub snapshot](src/bento/bento-data.json) contains public contribution data and activity for [synzsei](https://github.com/synzsei). Run `npm run refresh:github` and commit the resulting JSON to refresh the site. No GitHub credentials are needed. The displayed date is the final day in the snapshot.
 
 ## Hosting and visitor counts
 
@@ -32,7 +32,7 @@ Drag the overview with a mouse to tilt it. Larger landscape screens also have 2D
 
 ## Personalize
 
-The profile, projects, core technologies, and work history come from [portfolio-v2](https://github.com/synzcode/portfolio-v2). Edit [src/data/portfolio.ts](src/data/portfolio.ts) to update them. Resume opens a printable view and links to the original [résumé PDF](public/my-cv.pdf).
+The profile, projects, core technologies, and work history come from [portfolio-v2](https://github.com/synzsei/portfolio-v2). Edit [src/data/portfolio.ts](src/data/portfolio.ts) to update them. Resume opens a printable view and links to the original [résumé PDF](public/my-cv.pdf).
 
 The first three projects appear on the Projects chip. View all shows the full list. Specialties refer to projects by zero-based index. The chip layouts fit nine tools and three jobs. Update the site metadata in [index.html](index.html) if you rename the portfolio.
 

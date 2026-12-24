@@ -106,7 +106,18 @@ for (const d of dates) {
 }
 const bestStart = dates[dates.indexOf(bestEnd) - best + 1]
 const github = 'https://github.com/' + data.login
-const titles = ['FS Deluxe', 'ByteHive', 'YT Clone', 'WordPress', 'Shopify']
+const titles = [
+  'FS Deluxe',
+  'ByteHive',
+  'YT Clone',
+  'WordPress',
+  'Shopify',
+  'Synz Hub',
+  'FaithConnect',
+  'Store Admin',
+  'Tally',
+]
+const order = [1, 0, 4, 3, 2, 5, 6, 7, 8]
 const views = ['Overview', 'Projects', 'Activity']
 const keys = ['A', 'B', 'C']
 const newView = () =>
@@ -253,7 +264,6 @@ function Heatmap({ pick }: { pick: (d: string) => void }) {
   )
 }
 function Feature({ open }: { open: Open }) {
-  const order = [1, 0, 4, 3, 2]
   const [index, set] = useState(0)
   const id = order[index]
   return (
@@ -750,7 +760,7 @@ function Detail({ panel, day }: { panel: Panel; day: string }) {
 function Work({ open }: { open: Open }) {
   return (
     <div className="workGrid">
-      {[1, 0, 4, 3, 2].map((i) => (
+      {order.map((i) => (
         <button key={i} className="tile work" onClick={() => open(i)}>
           <ProjectScene id={i} />
           <div className="workBody">
@@ -868,7 +878,7 @@ export function Bento() {
           <button className="brand" onClick={() => choose(0)}>
             <span className="brand-mark" aria-hidden="true" />
             <span className="brand-text">
-              <strong>{data.name || data.login}</strong>
+              <strong>{data.name || 'Synz'}</strong>
               <span>{data.login}</span>
             </span>
           </button>

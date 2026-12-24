@@ -1,6 +1,6 @@
 // Run with Node 24 to refresh the public snapshot used by the homepage.
 import { writeFile } from 'node:fs/promises'
-const user = 'synzcode'
+const user = 'synzsei'
 async function get(url) {
   const r = await fetch(url, { headers: { 'User-Agent': 'synz-portfolio' } })
   if (!r.ok) throw new Error(url + ' returned ' + r.status)

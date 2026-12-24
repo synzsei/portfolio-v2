@@ -10,6 +10,9 @@ import {
   siCss3,
   siHtml5,
   siShopify,
+  siTypescript,
+  siExpo,
+  siHono,
 } from 'simple-icons'
 import { Droplet } from 'lucide-react'
 import { Brand } from '../components/Brand'
@@ -73,6 +76,10 @@ const tools: Record<string, typeof siReact> = {
   Shopify: siShopify,
   HTML: siHtml5,
   CSS: siCss3,
+  TypeScript: siTypescript,
+  'React Native': siReact,
+  Expo: siExpo,
+  Hono: siHono,
 }
 export function ProjectStack({ id, compact = false }: { id: number; compact?: boolean }) {
   const names = projects[id].tools.flatMap((t) => t.split(' / '))
@@ -93,7 +100,7 @@ export function ProjectStack({ id, compact = false }: { id: number; compact?: bo
             title={t}
             style={
               {
-                '--tech': t === 'Next.js' ? 'var(--ink)' : icon ? '#' + icon.hex : '#41a47b',
+                '--tech': t === 'Next.js' || t === 'Expo' ? 'var(--ink)' : icon ? '#' + icon.hex : '#41a47b',
               } as React.CSSProperties
             }
           >
@@ -258,7 +265,92 @@ function Shop() {
     </>
   )
 }
-const scenes = [Orders, Forum, Video, Editor, Shop]
+function Board() {
+  return (
+    <>
+      <g transform="translate(0 9)">
+        <Cat />
+      </g>
+      <path fill="#fff" stroke="#1b2037" strokeWidth="2" d="M41 8h48v46H41z" />
+      <path fill="#1b2037" d="M56 9h1v44h-1zM72 9h1v44h-1z" />
+      <path fill="currentColor" d="M44 12h9v3h-9zM60 12h9v3h-9zM76 12h9v3h-9z" />
+      <path fill="#b6ccde" d="M44 18h9v8h-9zM44 29h9v8h-9zM76 18h9v8h-9zM76 29h9v8h-9z" />
+      <path fill="#1b2037" d="M78 21h2v2h2v-2h2v2h-2v2h-2v-2h-2zM78 32h2v2h2v-2h2v2h-2v2h-2v-2h-2z" />
+      <g className="bag">
+        <path fill="#ffda8b" stroke="#1b2037" strokeWidth="2" d="M59 22h11v10H59z" />
+        <path fill="#1b2037" d="M62 25h5v1h-5zM62 28h3v1h-3z" />
+      </g>
+    </>
+  )
+}
+function Church() {
+  return (
+    <>
+      <path fill="#1b2037" d="M66 1h3v4h4v3h-4v5h-3V8h-4V5h4z" />
+      <path
+        fill="#fff"
+        stroke="#1b2037"
+        strokeWidth="2"
+        d="M65 13h5v4h4v4h4v9h10v29H47V30h10v-9h4v-4h4z"
+      />
+      <path fill="currentColor" d="M58 27h19v3H58zM48 31h39v3H48z" />
+      <path fill="#713819" stroke="#1b2037" strokeWidth="2" d="M64 46h7v13h-7z" />
+      <path fill="#ffda8b" d="M52 39h5v9h-5zM78 39h5v9h-5zM65 34h5v5h-5z" />
+      <g transform="translate(0 10)">
+        <Cat />
+      </g>
+      <g className="question">
+        <path fill="#fff" stroke="#1b2037" strokeWidth="2" d="M26 1h20v14H36v4h-3v-4h-7z" />
+        <path fill="#fa6981" d="M31 4h4v2h2V4h4v4h-2v2h-2v2h-2v-2h-2V8h-2z" />
+      </g>
+    </>
+  )
+}
+function Dashboard() {
+  return (
+    <>
+      <g transform="translate(0 9)">
+        <Cat />
+      </g>
+      <path fill="#242942" d="M40 6h49v44H40zM59 50h11v6h6v3H53v-3h6z" />
+      <path fill="#fff" d="M43 9h43v38H43z" />
+      <path fill="#1b2037" d="M43 9h6v38h-6z" />
+      <path fill="currentColor" d="M45 12h2v2h-2zM52 12h15v10H52z" />
+      <path fill="#b6ccde" d="M45 17h2v2h-2zM45 22h2v2h-2zM70 12h13v10H70z" />
+      <path fill="#fff" d="M54 15h7v1h-7zM54 18h4v1h-4z" />
+      {[9, 14, 11, 17, 13].map((n, i) => (
+        <rect
+          key={i}
+          x={53 + 6 * i}
+          y={44 - n}
+          width="4"
+          height={n}
+          fill="currentColor"
+          className="bar"
+          style={{ animationDelay: i * 0.28 + 's' }}
+        />
+      ))}
+    </>
+  )
+}
+function Vessel() {
+  return (
+    <>
+      <g transform="translate(0 9)">
+        <Cat />
+      </g>
+      <path fill="#fff" stroke="#1b2037" strokeWidth="2" d="M50 24h34v31h-3v4H53v-4h-3z" />
+      <path fill="currentColor" d="M51 38h5v-2h8v2h8v-2h7v2h4v16h-3v4H54v-4h-3z" />
+      <path fill="#fff" opacity=".4" d="M54 41h3v10h-3zM66 45h2v2h-2zM73 50h2v2h-2z" />
+      <path fill="#1b2037" d="M47 21h40v4H47z" />
+      <g className="bag">
+        <path fill="#ffda8b" stroke="#1b2037" strokeWidth="2" d="M62 3h10v2h2v10h-2v2H62v-2h-2V5h2z" />
+        <path fill="#713819" d="M66 6h2v8h-2z" />
+      </g>
+    </>
+  )
+}
+const scenes = [Orders, Forum, Video, Editor, Shop, Board, Church, Dashboard, Vessel]
 export function ProjectScene({ id }: { id: number }) {
   const Scene = scenes[id]
   return (
