@@ -1,50 +1,20 @@
-// Run with Node 24 to refresh the public snapshot used by the homepage.
+// Run with Node 24 to refresh the saved copy the site falls back to when GitHub can't be reached.
 import { writeFile } from 'node:fs/promises'
-const user = 'synzsei'
-async function get(url) {
-  const r = await fetch(url, { headers: { 'User-Agent': 'synz-portfolio' } })
-  if (!r.ok) throw new Error(url + ' returned ' + r.status)
-  return r.text()
-}
-const [html, account, activity, list] = await Promise.all([
-  get('https://github.com/users/' + user + '/contributions'),
-  get('https://api.github.com/users/' + user),
-  get('https://api.github.com/users/' + user + '/events/public'),
-  get('https://api.github.com/users/' + user + '/repos?sort=created&per_page=100'),
+import { contributions, get, user } from '../server/github.ts'
+import { recentEvents } from '../src/data/github.ts'
+
+const api = 'https://api.github.com/users/' + user
+const [days, account, activity, list] = await Promise.all([
+  contributions(),
+  get(api),
+  get(api + '/events/public?per_page=100'),
+  get(api + '/repos?sort=created&per_page=100'),
 ])
-const { public_repos: repos, followers, login, name } = JSON.parse(account)
-const events = JSON.parse(activity)
-  .filter((e) => ['PushEvent', 'WatchEvent', 'ForkEvent', 'PullRequestEvent'].includes(e.type))
-  .slice(0, 6)
-  .map((e) => ({ id: e.id, repo: e.repo.name, kind: e.type, date: e.created_at.slice(0, 10) }))
-const days = {}
-for (const [, date, level, n] of html.matchAll(
-  /data-date="([\d-]+)"[^>]*data-level="(\d)"[^>]*><\/td>\s*<tool-tip [^>]+>(No|[\d,]+) contribution/g,
-)) {
-  days[date] = [n === 'No' ? 0 : Number(n.replaceAll(',', '')), Number(level)]
-}
-const dates = Object.keys(days).sort()
-const expected = html.match(/([\d,]+)\s+contributions?\s+in the last year/i)?.[1]
-if (
-  dates.length < 360 ||
-  dates.length > 373 ||
-  dates.reduce((s, d) => s + days[d][0], 0) !== Number(expected?.replaceAll(',', ''))
-)
-  throw Error('Unexpected calendar format or contribution total. Keeping previous snapshot.')
+const { followers, login, name } = JSON.parse(account)
+const events = recentEvents(JSON.parse(activity))
 await writeFile(
   new URL('../src/bento/bento-data.json', import.meta.url),
-  JSON.stringify(
-    {
-      login,
-      name,
-      repos,
-      followers,
-      events,
-      days: Object.fromEntries(dates.map((d) => [d, days[d]])),
-    },
-    null,
-    1,
-  ) + '\n',
+  JSON.stringify({ login, name, followers, events, days }, null, 1) + '\n',
 )
 // The project list to show when a visitor's browser can't reach GitHub.
 const saved = JSON.parse(list).map((r) => ({
@@ -61,4 +31,4 @@ await writeFile(
   new URL('../src/data/repos.json', import.meta.url),
   JSON.stringify(saved, null, 2) + '\n',
 )
-console.log(login, dates.at(-1), expected)
+console.log(login, Object.keys(days).at(-1), Object.values(days).reduce((s, [n]) => s + n, 0))

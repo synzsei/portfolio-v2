@@ -12,7 +12,9 @@ Run `npm run test:visitors` to test IP deduplication, storage and the 60-second 
 
 The bottom navigation switches between Overview, Projects and Activity. The header opens notifications and Theme Studio. Theme and read state stay in browser storage. Project art and stack labels live in [ProjectPixels.tsx](src/bento/ProjectPixels.tsx).
 
-The [GitHub snapshot](src/bento/bento-data.json) contains public contribution data and activity for [synzsei](https://github.com/synzsei). Run `npm run refresh:github` and commit the resulting JSON to refresh it. No GitHub credentials are needed. The displayed date is the final day in the snapshot.
+GitHub activity for [synzsei](https://github.com/synzsei) loads on each page load. The browser asks GitHub's API for the profile and recent events. The contribution calendar isn't in the public API, so the [contributions function](netlify/functions/contributions.mjs) reads it from GitHub at `/api/bento/contributions` and Netlify caches it for ten minutes. No GitHub credentials are needed. The displayed date is the final day in the calendar.
+
+If a request fails, that part of the page uses the [saved copy](src/bento/bento-data.json). Run `npm run refresh:github` and commit the resulting JSON to update it. Run `npm run test:github` to test the calendar, streak and notification logic.
 
 The page opens as a deck of cards that spreads into the grid. [deal.ts](src/bento/deal.ts) holds the timing. It is skipped when motion is off or the system asks for reduced motion.
 

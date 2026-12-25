@@ -39,7 +39,7 @@ import {
 import { Brand } from '../components/Brand'
 import { profile, stack, experience } from '../data/portfolio'
 import { useProjects } from '../data/useProjects'
-import data from './bento-data.json'
+import { useGithub } from '../data/useGithub'
 import { Mascot, ProjectScene, ProjectStack } from './ProjectPixels'
 import { useVisitors } from './useVisitors'
 import { deal } from './deal'
@@ -82,10 +82,6 @@ function save(key: string, value: unknown) {
     /* In-memory state still works. */
   }
 }
-const days: Record<string, number[]> = data.days
-const dates = Object.keys(days)
-const first = dates[0],
-  last = dates.at(-1)!
 const stamp = (d: string) => new Date(d + 'T00:00:00Z')
 const format = (d: string, options: Intl.DateTimeFormatOptions) =>
   stamp(d).toLocaleDateString('en-US', { timeZone: 'UTC', ...options })
@@ -93,21 +89,7 @@ const label = (d: string) => format(d, { month: 'short', day: 'numeric', year: '
 const iso = (d: Date) => d.toISOString().slice(0, 10)
 const today = () =>
   new Intl.DateTimeFormat('sv-SE', { timeZone: profile.timeZone }).format(new Date())
-const count = (d: string) => days[d]?.[0] ?? 0
-const sum = (list: string[]) => list.reduce((s, d) => s + count(d), 0)
-const total = sum(dates)
-let best = 0,
-  current = 0,
-  bestEnd = ''
-for (const d of dates) {
-  current = count(d) ? current + 1 : 0
-  if (current > best) {
-    best = current
-    bestEnd = d
-  }
-}
-const bestStart = dates[dates.indexOf(bestEnd) - best + 1]
-const github = 'https://github.com/' + data.login
+const github = profile.github
 const views = ['Overview', 'Projects', 'Activity']
 const keys = ['A', 'B', 'C']
 const newView = () =>
@@ -176,6 +158,7 @@ function Intro({ open }: { open: Open }) {
   )
 }
 function Heatmap({ pick }: { pick: (d: string) => void }) {
+  const { login, days, dates, first, last, count, total } = useGithub()
   const [hover, set] = useState('')
   const blanks = stamp(first).getUTCDay()
   const cols = Math.ceil((dates.length + blanks) / 7)
@@ -189,7 +172,7 @@ function Heatmap({ pick }: { pick: (d: string) => void }) {
           GitHub activity
         </h2>
         <a href={github} {...ext}>
-          @{data.login} <ArrowUpRight />
+          @{login} <ArrowUpRight />
         </a>
       </div>
       <div className="calendarScroll">
@@ -296,7 +279,9 @@ function Feature({ open }: { open: Open }) {
   )
 }
 function Calendar({ pick }: { pick: (day: string) => void }) {
-  const [month, set] = useState(last.slice(0, 7) + '-01')
+  const { days, first, last, count } = useGithub()
+  const [picked, set] = useState('')
+  const month = picked || last.slice(0, 7) + '-01'
   const start = stamp(month)
   const move = (n: number) =>
     iso(new Date(Date.UTC(start.getUTCFullYear(), start.getUTCMonth() + n, 1)))
@@ -345,9 +330,9 @@ function Calendar({ pick }: { pick: (day: string) => void }) {
     </article>
   )
 }
-const months = Array.from(new Set(dates.map((d) => d.slice(0, 7)))).slice(-12)
 function Stats({ open }: { open: Open }) {
   const { repos } = useProjects()
+  const { followers, dates, sum, active, months } = useGithub()
   const [period, set] = useState<number | null>(null)
   const totals = months.map((m) => sum(dates.filter((d) => d.startsWith(m))))
   const points = totals.map((v, i) => [i * 30, 73 - (v * 63) / Math.max(1, ...totals)])
@@ -374,10 +359,10 @@ function Stats({ open }: { open: Open }) {
           <strong>{repos}</strong>Public repos
         </div>
         <div>
-          <strong>{data.followers}</strong>Followers
+          <strong>{followers}</strong>Followers
         </div>
         <div>
-          <strong>{dates.filter((d) => count(d)).length}</strong>Active days
+          <strong>{active}</strong>Active days
         </div>
       </div>
       <div className="chart" onMouseLeave={() => set(null)}>
@@ -558,18 +543,19 @@ const actions: Record<string, string> = {
   PullRequestEvent: 'Pull request in',
 }
 function Feed({ read, mark }: { read: string[]; mark: (ids: string[]) => void }) {
+  const { events, last } = useGithub()
   return (
     <div className="feed">
       <div className="head">
         <h2>Notifications</h2>
         <button
-          disabled={read.length === data.events.length}
-          onClick={() => mark(data.events.map((e) => e.id))}
+          disabled={events.every((e) => read.includes(e.id))}
+          onClick={() => mark(events.map((e) => e.id))}
         >
           Mark all read
         </button>
       </div>
-      {data.events.map((e) => (
+      {events.map((e) => (
         <a
           key={e.id}
           {...ext}
@@ -654,6 +640,10 @@ function VisitorDetails({ visitors }: { visitors: ReturnType<typeof useVisitors>
 
 function Detail({ panel, day }: { panel: Panel; day: string }) {
   const { projects, repos } = useProjects()
+  const {
+    login, followers, dates, first, last, count, sum, total, active, months, current, best, bestStart,
+    bestEnd,
+  } = useGithub()
   if (panel && typeof panel === 'object') {
     const p = projects.find((item) => item.id === panel.project)
     if (!p) return <p>This project is no longer public.</p>
@@ -743,10 +733,10 @@ function Detail({ panel, day }: { panel: Panel; day: string }) {
         <>
           <h2>GitHub statistics</h2>
           <p>
-            {total} contributions across {dates.filter((d) => count(d)).length} active days.
+            {total} contributions across {active} active days.
           </p>
           <p>
-            {repos} public repositories · {data.followers} followers
+            {repos} public repositories · {followers} followers
           </p>
           {months
             .slice()
@@ -761,11 +751,11 @@ function Detail({ panel, day }: { panel: Panel; day: string }) {
       )}
       <p>
         <small>
-          Snapshot · {label(first)} – {label(last)}
+          {label(first)} – {label(last)}
         </small>
       </p>
       <a className="primary" href={github} {...ext}>
-        <Brand icon={siGithub} />@{data.login}
+        <Brand icon={siGithub} />@{login}
         <ArrowUpRight />
       </a>
     </>
@@ -818,6 +808,7 @@ function luminance(hex: string) {
 export function Bento() {
   const [view, setView] = useState(newView)
   const visitors = useVisitors()
+  const { login, name, events, last, current, best } = useGithub()
   const [style, apply] = useState<Style>(() => ({
     ...defaults,
     ...get('style', {}),
@@ -830,9 +821,8 @@ export function Bento() {
   }, [animated])
   const [panel, open] = useState<Panel>(null)
   const [day, setDay] = useState(last)
-  const [read, mark] = useState<string[]>(() =>
-    get<string[]>('read', []).filter((id) => data.events.some((e) => e.id === id)),
-  )
+  const [read, mark] = useState<string[]>(() => get('read', []))
+  const unread = events.filter((e) => !read.includes(e.id)).length
   function pick(d: string) {
     setDay(d)
     open('day')
@@ -898,20 +888,20 @@ export function Bento() {
           <button className="brand" onClick={() => choose(0)}>
             <span className="brand-mark" aria-hidden="true" />
             <span className="brand-text">
-              <strong>{data.name || 'Synz'}</strong>
-              <span>{data.login}</span>
+              <strong>{name || 'Synz'}</strong>
+              <span>{login}</span>
             </span>
           </button>
           <div className="controls">
             <Clock />
             <button
               className="circle"
-              aria-label={'Notifications, ' + (data.events.length - read.length) + ' unread'}
+              aria-label={'Notifications, ' + unread + ' unread'}
               title="Notifications"
               onClick={() => open('notifications')}
             >
               <Bell />
-              {read.length < data.events.length && <i />}
+              {unread > 0 && <i />}
             </button>
             <button
               className="circle"
@@ -993,12 +983,12 @@ export function Bento() {
           )}
         </main>
         <footer>
-          <span>GitHub snapshot · {label(last)}</span>
+          <span>GitHub activity through {label(last)}</span>
           <a href="/v2/">
             3D portfolio <ArrowUpRight />
           </a>
           <a href={github} {...ext}>
-            <Brand icon={siGithub} />@{data.login} <ArrowUpRight />
+            <Brand icon={siGithub} />@{login} <ArrowUpRight />
           </a>
         </footer>
       </div>
