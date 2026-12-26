@@ -35,3 +35,11 @@ The function uses the platform-provided address and stores a keyed digest and la
 Edit [portfolio.ts](src/data/portfolio.ts) to update the profile, projects, technologies and work history. Replace [my-cv.pdf](public/my-cv.pdf) to update the résumé. Edit [index.astro](src/pages/index.astro) to change the site metadata.
 
 Project covers are procedural illustrations. Brand marks come from Simple Icons and interface icons from Lucide. Inter is served locally through Fontsource.
+
+## Writing blog posts
+
+Edit Markdown in `src/content/blog/` or use the optional [Pages CMS editor](https://app.pagescms.org/). After pushing `.pages.yml`, sign in with GitHub and grant the editor access to this repository. Open the branch you want to edit, select **Blog posts**, and create an entry. The editor commits changes to that branch.
+
+Use the first post as a template. Upload covers to `public/uploads/` and use a path such as `/uploads/packing-cubes.webp`. The filename sets the article URL, so keep it stable after publishing. The site derives categories, latest posts and estimated reading times from published entries.
+
+Keep Draft on while writing. Turn it off to include the post in the next build. The date controls display and ordering only. To preview locally, run `npm run dev` with Draft off locally and visit `/blog/`. Draft files committed to a public repository remain visible on GitHub.

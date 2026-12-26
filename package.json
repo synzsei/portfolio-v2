@@ -10,7 +10,7 @@
     "test:visitors": "node --test server/visitors.test.mjs",
     "test:github": "node --test src/data/github.test.mjs",
     "test:projects": "node --test src/data/projects.test.mjs",
-    "build": "tsc -b && astro build",
+    "build": "astro sync && tsc -b && astro build",
     "lint": "oxlint",
     "preview": "vite preview"
   },

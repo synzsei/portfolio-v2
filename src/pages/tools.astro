@@ -1,41 +1,499 @@
 ---
 import Section from '../components/Section.astro'
-import product from '../tools/packing/carry.webp'
-import landscape from '../tools/packing/dunes.webp'
+import { ArrowUpRight, Bookmark, Search, ArrowDownUp } from 'lucide-react'
+import { entries } from '../tools/directory'
+
+const categories = [
+  'All',
+  ...new Set(entries.map((entry) => entry.category)),
+  'Saved',
+]
 ---
+
 <Section title="Tools">
-  <a class="featured" href="/tools/packing-cube-fit/" style={`--landscape:url(${landscape.src})`}>
-    <div>
-      <h2>Packing Cube Planner</h2>
-      <p>Check which cubes fit around your shoes, camera or toiletries.</p>
-      <span>Plan your bag ↗</span>
+  <div class="toolbar">
+    <label class="search">
+      <Search size={18} />
+      <input
+        type="search"
+        placeholder="Search tools…"
+        aria-label="Search tools and presets"
+      />
+    </label>
+    <div class="categories" role="group" aria-label="Filter by category">
+      {categories.map((category) => (
+        <button
+          data-filter={category}
+          aria-pressed={category === 'All' ? 'true' : 'false'}
+        >
+          {category === 'Saved' && <Bookmark size={15} />}
+          {category}
+        </button>
+      ))}
     </div>
-    <img src={product.src} width={product.width} height={product.height} alt="AI illustration of a carry-on with packing cubes" />
-  </a>
+    <label class="sort">
+      <ArrowDownUp size={16} />
+      <select aria-label="Sort tools">
+        <option value="featured">Featured</option>
+        <option value="asc">Name A–Z</option>
+        <option value="desc">Name Z–A</option>
+      </select>
+    </label>
+  </div>
+  <p class="count" aria-live="polite"></p>
+  <div class="directory">
+    {entries.map(
+      (
+        { title, category, href, preview, description, keywords, color },
+        index,
+      ) => (
+        <article
+          class:list={{ lead: index === 0 }}
+          data-category={category}
+          data-title={title}
+          data-keywords={keywords}
+          style={`--tone:${color}`}
+        >
+          <a href={href}>
+            <div
+              class="preview"
+              style={`background-image:url("${preview.src}")`}
+            ></div>
+            <div class="caption">
+              <div>
+                <span>
+                  {category === 'Bag presets' ? 'Bag preset' : 'Planner'}
+                </span>
+                <h2>{title}</h2>
+                <p>{description}</p>
+              </div>
+              <i>
+                <ArrowUpRight size={22} />
+              </i>
+            </div>
+          </a>
+          <button
+            class="save"
+            aria-label={`Save ${title}`}
+            aria-pressed="false"
+          >
+            <Bookmark size={18} />
+          </button>
+        </article>
+      ),
+    )}
+  </div>
+  <div class="empty" hidden>
+    <h2>No matches</h2>
+    <p>Try another search or category.</p>
+    <button>Clear filters</button>
+  </div>
 </Section>
+<script>
+  const grid = document.querySelector<HTMLElement>('.directory')!
+  const cards = [...grid.querySelectorAll('article')]
+  const filters = document.querySelectorAll<HTMLButtonElement>('[data-filter]')
+  const search = document.querySelector<HTMLInputElement>('.search input')!
+  const sort = document.querySelector<HTMLSelectElement>('.sort select')!
+  const empty = document.querySelector<HTMLElement>('.empty')!
+  const count = document.querySelector<HTMLElement>('.count')!
+  let category = 'All'
+
+  function render() {
+    const query = search.value.trim().toLowerCase()
+    filters.forEach((button) =>
+      button.setAttribute(
+        'aria-pressed',
+        String(button.dataset.filter === category),
+      ),
+    )
+    const ordered = [...cards]
+    if (sort.value !== 'featured') {
+      const direction = sort.value === 'asc' ? 1 : -1
+      ordered.sort(
+        (a, b) => direction * a.dataset.title!.localeCompare(b.dataset.title!),
+      )
+    }
+    const visible = ordered.filter((card) => {
+      const saved =
+        card.querySelector('.save')!.getAttribute('aria-pressed') === 'true'
+      const matches =
+        category === 'Saved'
+          ? saved
+          : category === 'All' || category === card.dataset.category
+      const text = [
+        card.dataset.title,
+        card.dataset.category,
+        card.dataset.keywords,
+        card.querySelector('p')!.textContent,
+      ]
+        .join(' ')
+        .toLowerCase()
+      card.hidden = !matches || !text.includes(query)
+      return !card.hidden
+    })
+    ordered.forEach((card) => {
+      card.classList.toggle('lead', card === visible[0])
+    })
+    const presets = visible.filter(
+      (card) => card.dataset.category === 'Bag presets',
+    ).length
+    const tools = visible.length - presets
+    count.textContent =
+      [
+        tools && `${tools} tool${tools === 1 ? '' : 's'}`,
+        presets && `${presets} preset${presets === 1 ? '' : 's'}`,
+      ]
+        .filter(Boolean)
+        .join(' · ') || '0 results'
+    empty.hidden = visible.length > 0
+    empty.querySelector('p')!.textContent =
+      category === 'Saved' && !query
+        ? 'Use the bookmark on a card to save it here.'
+        : 'Try another search or category.'
+    grid.classList.toggle('single', visible.length === 1)
+    grid.classList.toggle('pair', visible.length === 2)
+    if (ordered.some((card, i) => grid.children[i] !== card))
+      grid.append(...ordered)
+  }
+
+  cards.forEach((card) => {
+    const button = card.querySelector('button')!
+    const key = 'synz:saved:' + card.querySelector('a')!.getAttribute('href')
+    try {
+      button.setAttribute(
+        'aria-pressed',
+        String(localStorage.getItem(key) === '1'),
+      )
+    } catch {
+      /* session only */
+    }
+    button.onclick = () => {
+      const saved = button.getAttribute('aria-pressed') !== 'true'
+      button.setAttribute('aria-pressed', String(saved))
+      try {
+        if (saved) localStorage.setItem(key, '1')
+        else localStorage.removeItem(key)
+      } catch {
+        /* session only */
+      }
+      render()
+    }
+  })
+  filters.forEach(
+    (button) =>
+      (button.onclick = () => {
+        category = button.dataset.filter!
+        render()
+      }),
+  )
+  search.oninput = render
+  sort.onchange = render
+  empty.querySelector('button')!.onclick = () => {
+    category = 'All'
+    search.value = ''
+    render()
+    search.focus()
+  }
+  render()
+</script>
 <style>
-  a.featured {
-    display:flex;
-    align-items:center;
-    gap:16px;
-    background:linear-gradient(#fff7,#fff4),var(--landscape) center/cover;
-    border-radius:24px;
-    padding:clamp(20px,4vw,36px);
-    color:#442817;
-    text-decoration:none;
-    line-height:1.45;
-    box-shadow:0 8px 28px #4326160c;
+  .toolbar,
+  .search,
+  .sort,
+  .categories,
+  button,
+  .caption,
+  i {
+    display: flex;
+    align-items: center;
   }
-  a.featured:hover {text-decoration:none}
-  h2 {margin:0;letter-spacing:-.04em;font-weight:580}
-  span {display:inline-block;border-radius:40px;background:#974921;color:white;padding:11px 18px;font-size:14px}
-  img {width:40%;height:auto;filter:drop-shadow(0 14px 10px #41231126)}
-  @media(prefers-reduced-motion:no-preference){
-    img{transition:transform .4s}
-    a:hover img{transform:translateY(-5px)}
+  .toolbar {
+    gap: 12px;
+    flex-wrap: wrap;
   }
-  @media(max-width:600px){
-    a.featured{flex-direction:column}
-    img{width:65%}
+  .categories {
+    gap: 5px;
+    flex-wrap: wrap;
+  }
+  button,
+  .sort,
+  .search {
+    border-radius: 30px;
+    background: white;
+    border: 1px solid #e1e2de;
+    gap: 7px;
+    color: #343842;
+    font:
+      500 14px 'Inter Variable',
+      sans-serif;
+    box-sizing: border-box;
+  }
+  button,
+  select {
+    cursor: pointer;
+  }
+  button {
+    padding: 0 16px;
+    min-height: 42px;
+  }
+  button:hover {
+    background: #eeeee9;
+  }
+  button[aria-pressed='true'] {
+    background: #30343b;
+    color: white;
+    border-color: #30343b;
+  }
+  .search {
+    flex: 1;
+    min-width: 205px;
+    padding: 0 16px;
+    gap: 10px;
+  }
+  input,
+  select {
+    font: inherit;
+    color: inherit;
+    background: transparent;
+    border: 0;
+    height: 44px;
+    min-width: 0;
+    outline: none;
+  }
+  input {
+    width: 100%;
+  }
+  .sort {
+    padding: 0 12px 0 16px;
+  }
+  .search:focus-within,
+  .sort:focus-within,
+  button:focus-visible,
+  a:focus-visible {
+    outline: 2px solid #565b61;
+    outline-offset: 3px;
+  }
+  .count {
+    font-size: 14px;
+    color: #62666b;
+    margin: 24px 0 12px;
+  }
+  .directory {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px;
+  }
+  article {
+    position: relative;
+    min-width: 0;
+  }
+  .lead {
+    grid-column: span 2;
+    grid-row: span 2;
+  }
+  .pair {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .pair .lead {
+    grid-column: auto;
+    grid-row: auto;
+  }
+  .single {
+    grid-template-columns: minmax(0, 740px);
+  }
+  .single .lead {
+    grid-column: auto;
+  }
+  article a {
+    position: relative;
+    display: block;
+    overflow: hidden;
+    border-radius: 26px;
+    text-decoration: none;
+    background: var(--tone);
+    box-shadow: 0 6px 18px #2820110d;
+    height: 100%;
+    isolation: isolate;
+  }
+  .preview {
+    position: absolute;
+    inset: 0;
+    background-size: 100% auto;
+    background-repeat: no-repeat;
+    background-position: center top;
+    z-index: -2;
+  }
+  article a::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      transparent 32%,
+      color-mix(in srgb, var(--tone) 80%, transparent) 67%,
+      var(--tone) 83%
+    );
+    z-index: -1;
+  }
+  .caption {
+    justify-content: space-between;
+    gap: 10px;
+    align-items: end;
+    padding: 20px;
+    color: white;
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+  }
+  .caption span {
+    font-size: 11px;
+    font-weight: 650;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+  .caption p {
+    font-size: 13px;
+    margin: 4px 0 0;
+    line-height: 1.4;
+  }
+  .caption h2 {
+    font-size: clamp(21px, 2vw, 27px);
+    font-weight: 570;
+    line-height: 1.12;
+    letter-spacing: -0.045em;
+    margin: 4px 0 0;
+  }
+  article {
+    aspect-ratio: 1.36;
+  }
+  .lead {
+    aspect-ratio: auto;
+  }
+  .single article,
+  .pair article {
+    aspect-ratio: 1.38;
+  }
+  .directory:not(.pair) .lead .caption {
+    padding: 32px;
+  }
+  .directory:not(.pair) .lead h2 {
+    font-size: clamp(32px, 3.5vw, 46px);
+  }
+  .directory:not(.pair) .lead p {
+    font-size: 16px;
+    max-width: 400px;
+    margin-top: 10px;
+  }
+  i,
+  .save {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    flex: none;
+    border-radius: 50%;
+    background: #fffffff0;
+    color: var(--tone);
+  }
+  .save {
+    position: absolute;
+    right: 14px;
+    top: 14px;
+    padding: 0;
+    min-height: 40px;
+    box-shadow: 0 2px 9px #0001;
+  }
+  .save[aria-pressed='true'] :global(svg) {
+    fill: currentColor;
+  }
+  .empty {
+    padding: 44px 20px;
+    text-align: center;
+    background: white;
+    border-radius: 24px;
+  }
+  .empty button {
+    margin: auto;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .preview,
+    i {
+      transition: transform 0.45s;
+    }
+    article a:hover .preview {
+      transform: scale(1.04);
+    }
+    article a:hover i {
+      transform: translate(2px, -2px);
+    }
+  }
+  @media (max-width: 960px) {
+    .directory {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .lead {
+      aspect-ratio: 1.55;
+      grid-row: auto;
+    }
+    .categories {
+      order: 3;
+      width: 100%;
+    }
+  }
+  @media (max-width: 660px) {
+    .directory {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .directory article {
+      aspect-ratio: 1.22;
+    }
+    article a::before {
+      background: linear-gradient(
+        transparent 24%,
+        color-mix(in srgb, var(--tone) 88%, transparent) 60%,
+        var(--tone) 76%
+      );
+    }
+    .directory article[data-category='Planners'] {
+      min-height: 310px;
+    }
+    article[data-category='Planners'] a::before {
+      background: linear-gradient(
+        transparent 22%,
+        color-mix(in srgb, var(--tone) 92%, transparent) 54%,
+        var(--tone) 60%
+      );
+    }
+    .directory:not(.pair) .lead .caption {
+      padding: 20px;
+    }
+    .directory:not(.pair) .lead h2 {
+      font-size: 26px;
+    }
+    .directory:not(.pair) .lead p {
+      font-size: 13px;
+      margin-top: 5px;
+    }
+    .search {
+      min-width: 0;
+      padding: 0 10px;
+    }
+    .toolbar {
+      gap: 8px;
+    }
+    .sort {
+      padding: 0 8px;
+    }
+    button,
+    .sort,
+    .search {
+      font-size: 12px;
+    }
+    button {
+      padding: 0 10px;
+    }
   }
 </style>

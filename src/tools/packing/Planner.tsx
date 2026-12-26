@@ -24,11 +24,13 @@ import {
 import { SectionHeader } from '../../components/SectionHeader'
 import { ProductCard } from '../ProductCard'
 import { fit, valid, type Item, type Size, type Placement } from './fit'
+import { searches } from './amazon'
 import { catalog, type Kit } from './catalog'
 import carry from './carry.webp?url'
 import pack from './pack.webp?url'
 import checked from './checked.webp?url'
 import '@fontsource-variable/inter'
+import '../../components/section-layout.css'
 import './planner.css'
 
 const bags = [
@@ -351,7 +353,7 @@ export default function Planner() {
           Size guide
         </button>
       </SectionHeader>
-      <main>
+      <main className="section-content">
         <section>
           <h1>Packing Cube Planner</h1>
           <p>
@@ -643,14 +645,17 @@ export default function Planner() {
                           </small>
                         )}
                         {k.id && r.count === k.cubes.length && (
-                          <a
-                            className="guide-link"
-                            href={`/tools/packing-cube-guide/#${k.id}`}
-                            target="_blank"
-                            rel="noopener"
-                          >
-                            View buying guide <ArrowRight />
-                          </a>
+                          <div className="purchase">
+                            <a
+                              className="amazon-link"
+                              href={searches[k.id]}
+                              target="_blank"
+                              rel="sponsored noopener"
+                            >
+                              Search on Amazon ↗
+                            </a>
+                            <small>As an Amazon Associate I earn from qualifying purchases.</small>
+                          </div>
                         )}
                       </ProductCard>
                     ),

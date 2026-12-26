@@ -1,0 +1,114 @@
+---
+import { render } from 'astro:content'
+import { ArrowLeft, Clock3 } from 'lucide-react'
+import Section from '../../components/Section.astro'
+import BlogSidebar from '../../components/BlogSidebar.astro'
+import { publishedPosts } from '../../components/blog'
+import '../../components/blog.css'
+
+export async function getStaticPaths() {
+  const posts = await publishedPosts()
+  return posts.map((post) => ({
+    params: { slug: post.id },
+    props: { post, posts },
+  }))
+}
+const { post, posts } = Astro.props
+const { data, minutes, published } = post
+const { Content } = await render(post)
+---
+
+<Section
+  title="Blog"
+  heading={data.title}
+  description={data.excerpt}
+  cover={data.cover}
+>
+  <a slot="heading" class="back" href="/blog/">
+    <ArrowLeft size={16} /> All posts
+  </a>
+  <div class="blog-layout">
+    <article>
+      <div class="meta">
+        <span>{data.category}</span>
+        <span>{data.badge}</span>
+        <time datetime={data.date.toISOString()}>{published}</time>
+        <Clock3 size={15} /> {minutes} min read
+      </div>
+      <h1>{data.title}</h1>
+      <img class="cover" src={data.cover} alt={data.alt} />
+      <div class="prose">
+        <Content />
+      </div>
+    </article>
+    <BlogSidebar posts={posts} />
+  </div>
+</Section>
+<style>
+  .back,
+  .meta {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    font-size: 14px;
+  }
+  .back {
+    margin-bottom: 26px;
+    text-decoration: none;
+    width: fit-content;
+  }
+  .meta span {
+    background: white;
+    border-radius: 24px;
+    padding: 5px 12px;
+  }
+  h1 {
+    font-size: clamp(34px, 4vw, 68px);
+    letter-spacing: -0.05em;
+    line-height: 1.08;
+    font-weight: 560;
+    margin: 18px 0 28px;
+    text-wrap: balance;
+  }
+  .cover {
+    display: block;
+    width: 100%;
+    aspect-ratio: 2.1;
+    object-fit: cover;
+    border-radius: 24px;
+  }
+  .prose {
+    max-width: 68ch;
+    margin: 32px auto;
+    font-size: clamp(16px, 1.3vw, 19px);
+    line-height: 1.8;
+    overflow-wrap: anywhere;
+  }
+  .prose :global(h2) {
+    line-height: 1.22;
+    letter-spacing: -0.035em;
+    font-weight: 600;
+    margin-top: 1.6em;
+  }
+  .prose :global(li) {
+    margin-bottom: 10px;
+  }
+  .prose :global(img) {
+    max-width: 100%;
+    height: auto;
+    border-radius: 16px;
+  }
+  .prose :global(a) {
+    text-underline-offset: 4px;
+    font-weight: 600;
+  }
+  .prose :global(p:last-child a:only-child) {
+    display: inline-block;
+    background: #30343b;
+    color: white;
+    border-radius: 30px;
+    padding: 10px 20px;
+    text-decoration: none;
+  }
+</style>

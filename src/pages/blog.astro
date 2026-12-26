@@ -1,11 +1,285 @@
 ---
 import Section from '../components/Section.astro'
+import BlogSidebar from '../components/BlogSidebar.astro'
+import { publishedPosts } from '../components/blog'
+import { ArrowUpRight, Clock3, Search, ArrowDownUp } from 'lucide-react'
+import '../components/blog.css'
+const posts = await publishedPosts()
 ---
-<Section title="Blog">
-  <article>
-    <h2>How to measure a carry-on for packing cubes</h2>
-    <p>Open the suitcase and measure one half at a time. Start with the narrowest usable width between the wheel housings. Measure length along the base, then depth from the top of the handle rails to the zipper.</p>
-    <p>Lay your shoes in first and measure the rectangle left beside them. Two bags with the same volume can fit quite different sets of cubes.</p>
-    <a href="/tools/packing-cube-fit/">Try the packing cube planner ↗</a>
-  </article>
+
+<Section
+  title="Blog"
+  description="Practical guides and worked examples for Synz tools."
+>
+  <div class="blog-layout">
+    <div>
+      <div class="filters">
+        <label>
+          <Search size={18} />
+          <input
+            type="search"
+            aria-label="Search posts"
+            placeholder="Search posts…"
+          />
+        </label>
+        <label>
+          <ArrowDownUp size={16} />
+          <select aria-label="Sort posts">
+            <option value="new">Newest</option>
+            <option value="old">Oldest</option>
+            <option value="short">Shortest read</option>
+          </select>
+        </label>
+      </div>
+      <div class="posts">
+        {posts.map(({ data, minutes, published, href }) => (
+          <article data-topic={data.category} data-minutes={minutes}>
+            <a href={href}>
+              <img src={data.cover} alt="" />
+              <div class="badges">
+                <span>{data.category}</span>
+                <span>{data.badge}</span>
+              </div>
+              <div class="copy">
+                <div class="meta">
+                  <time datetime={data.date.toISOString()}>{published}</time> ·{' '}
+                  <Clock3 size={15} /> {minutes} min read
+                </div>
+                <h2>{data.title}</h2>
+                <p>{data.excerpt}</p>
+              </div>
+              <i>
+                <ArrowUpRight size={23} />
+              </i>
+            </a>
+          </article>
+        ))}
+      </div>
+      <div class="empty" hidden>
+        No posts match your search. <a href="/blog/">Show all posts</a>
+      </div>
+    </div>
+    <BlogSidebar posts={posts} />
+  </div>
 </Section>
+<script>
+  const search = document.querySelector<HTMLInputElement>('.filters input')!
+  const sort = document.querySelector<HTMLSelectElement>('.filters select')!
+  const list = document.querySelector<HTMLElement>('.posts')!
+  const posts = [...list.querySelectorAll('article')]
+  const links = document.querySelectorAll<HTMLAnchorElement>(
+    '[data-category-link]',
+  )
+  const category = new URLSearchParams(location.search).get('category') || ''
+  links.forEach((link) => {
+    if (link.dataset.categoryLink === category)
+      link.setAttribute('aria-current', 'page')
+  })
+  function update() {
+    const query = search.value.trim().toLowerCase()
+    const ordered = [...posts]
+    if (sort.value === 'old') ordered.reverse()
+    if (sort.value === 'short')
+      ordered.sort(
+        (a, b) => Number(a.dataset.minutes) - Number(b.dataset.minutes),
+      )
+    for (const post of ordered) {
+      post.hidden =
+        !!(category && post.dataset.topic !== category) ||
+        !post.textContent?.toLowerCase().includes(query)
+    }
+    list.append(...ordered)
+    document.querySelector<HTMLElement>('.empty')!.hidden = ordered.some(
+      (p) => !p.hidden,
+    )
+  }
+  search.oninput = update
+  sort.onchange = update
+  update()
+</script>
+<style>
+  .filters,
+  .filters label,
+  .meta,
+  .badges,
+  i {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .filters {
+    margin-bottom: 18px;
+  }
+  .filters label {
+    border-radius: 40px;
+    background: white;
+    border: 1px solid #e1e2de;
+    padding: 0 16px;
+    font-size: 14px;
+    min-width: 0;
+  }
+  .filters label:first-child {
+    flex: 1;
+  }
+  .filters label:focus-within {
+    outline: 2px solid #414955;
+    outline-offset: 2px;
+  }
+  input,
+  select {
+    width: 100%;
+    min-width: 0;
+    font: inherit;
+    color: inherit;
+    height: 44px;
+    border: none;
+    background: none;
+    outline: none;
+  }
+  select {
+    cursor: pointer;
+  }
+  .posts {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+  }
+  article {
+    --pad: 24px;
+    --size: 28px;
+  }
+  article:nth-child(1 of :not([hidden])) {
+    grid-column: 1/-1;
+    --pad: clamp(26px, 3vw, 50px);
+    --size: clamp(36px, 3.6vw, 64px);
+  }
+  article a {
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 110px;
+    background: #34251b;
+    border-radius: 26px;
+    overflow: hidden;
+    text-decoration: none;
+    min-height: 360px;
+    padding: var(--pad);
+    box-sizing: border-box;
+  }
+  article:nth-child(1 of :not([hidden])) a {
+    min-height: clamp(440px, 38vw, 640px);
+  }
+  article a,
+  article a:hover {
+    color: white;
+  }
+  img,
+  article a::after {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    z-index: -2;
+  }
+  article a::after {
+    content: '';
+    background: linear-gradient(
+      180deg,
+      #12090218 12%,
+      #130d0744 34%,
+      #120c07ee
+    );
+    z-index: -1;
+  }
+  .badges span,
+  i {
+    border-radius: 100px;
+    background: #fffffff2;
+    color: #25272b;
+  }
+  .badges span {
+    font-size: 13px;
+    font-weight: 550;
+    padding: 5px 14px;
+  }
+  .badges span + span {
+    background: #26231fcf;
+    color: white;
+  }
+  .copy {
+    max-width: 700px;
+    padding-right: 44px;
+    text-shadow: 0 1px 7px #0004;
+  }
+  .meta {
+    gap: 7px;
+    font-size: 14px;
+  }
+  h2 {
+    font-size: var(--size);
+    line-height: 1.08;
+    letter-spacing: -0.045em;
+    font-weight: 560;
+    margin: 14px 0;
+  }
+  p {
+    font-size: 16px;
+    line-height: 1.5;
+    max-width: 58ch;
+    margin: 0;
+  }
+  i {
+    position: absolute;
+    right: var(--pad);
+    bottom: var(--pad);
+    justify-content: center;
+    width: 42px;
+    height: 42px;
+  }
+  .empty {
+    padding: 40px;
+    background: white;
+    border-radius: 24px;
+    text-align: center;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    img {
+      transition: transform 0.5s;
+    }
+    article a:hover img {
+      transform: scale(1.04);
+    }
+  }
+  @media (max-width: 660px) {
+    .posts {
+      grid-template-columns: 1fr;
+    }
+    .filters label {
+      padding: 0 10px;
+      font-size: 13px;
+    }
+    article,
+    article:nth-child(1 of :not([hidden])) {
+      --pad: 20px;
+      --size: 31px;
+    }
+    .copy {
+      padding: 0;
+    }
+    i {
+      top: var(--pad);
+      bottom: auto;
+      width: 34px;
+      height: 34px;
+    }
+    p {
+      font-size: 14px;
+    }
+    .meta {
+      font-size: 12px;
+    }
+  }
+</style>

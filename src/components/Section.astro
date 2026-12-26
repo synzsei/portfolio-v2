@@ -1,19 +1,37 @@
 ---
 import { SectionHeader } from './SectionHeader'
 import '@fontsource-variable/inter'
-interface Props { title: 'Blog' | 'Tools'; heading?: string }
+import './section-layout.css'
+interface Props {
+  title: 'Blog' | 'Tools'
+  heading?: string
+  description?: string
+  cover?: string
+}
 const { title, heading = title } = Astro.props
 ---
+
 <html lang="en">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    {Astro.props.description && (
+      <meta name="description" content={Astro.props.description} />
+    )}
+    {Astro.props.cover && (
+      <meta
+        property="og:image"
+        content={new URL(Astro.props.cover, 'https://deyv.codes').href}
+      />
+    )}
     <title>{heading} · Synz</title>
   </head>
   <body>
     <SectionHeader section={title} client:load />
-    <main>
-      <h1>{heading}</h1>
+    <main class="section-content">
+      <slot name="heading">
+        <h1>{heading}</h1>
+      </slot>
       <slot />
     </main>
   </body>
@@ -25,14 +43,21 @@ const { title, heading = title } = Astro.props
     --soft: #f7f7f5;
     background: var(--soft);
     color: #25272b;
-    font: 16px/1.65 'Inter Variable', sans-serif;
+    font:
+      16px/1.65 'Inter Variable',
+      sans-serif;
   }
-  main { max-width: 680px; margin: 7vh auto; padding: 0 6vw }
+  main {
+    margin-block: 3vh 8vh;
+  }
   h1 {
+    margin: 0 0 24px;
+    line-height: 1.1;
     font-size: clamp(42px, 6vw, 74px);
     font-weight: 550;
-    letter-spacing: -.055em;
-    border-bottom: 1px solid #41495533;
+    letter-spacing: -0.055em;
   }
-  main :global(a) { color: var(--accent) }
+  main :global(a) {
+    color: var(--accent);
+  }
 </style>

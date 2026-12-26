@@ -1,4 +1,4 @@
-// Preserve the supplied SiteStripe search URLs verbatim. Import only in the static guide.
+// Preserve the supplied SiteStripe search URLs verbatim.
 import type { SetId } from './catalog'
 export const searches: Record<SetId, string> = {
   isolate:

@@ -1,0 +1,11 @@
+.blog-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(320px, 26vw, 416px);
+  align-items: start;
+  gap: 22px;
+}
+@media (max-width: 900px) {
+  .blog-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

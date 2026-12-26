@@ -1,0 +1,23 @@
+media:
+  input: public/uploads
+  output: /uploads
+
+content:
+  - name: blog
+    label: Blog posts
+    type: collection
+    path: src/content/blog
+    filename: "{primary}.md"
+    view:
+      fields: [title, date, category, draft]
+      default: { sort: date, order: desc }
+    fields:
+      - { name: title, label: Title, type: string, required: true }
+      - { name: date, label: Publication date, type: date, required: true }
+      - { name: draft, label: Draft, type: boolean, default: true }
+      - { name: category, label: Category, type: string, required: true }
+      - { name: badge, label: Article type, type: string, default: Guide }
+      - { name: excerpt, label: Excerpt, type: text, required: true }
+      - { name: cover, label: Cover image, type: image, required: true }
+      - { name: alt, label: Cover description, type: string, required: true }
+      - { name: body, label: Article, type: rich-text }
