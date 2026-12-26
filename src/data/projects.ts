@@ -4,7 +4,6 @@ export type Project = {
   // Shorter name for the homepage tiles.
   title: string
   category: string
-  art: string
   color: string
   description: string
   tools: string[]
@@ -60,7 +59,6 @@ function fromRepo(repo: Repo): Project {
     name,
     title: name,
     category: repo.language ? repo.language + ' project' : 'New project',
-    art: '/art/repo.svg',
     color: colors[hash % colors.length],
     description: repo.description || 'A new project. The source code is on GitHub.',
     tools: [...new Set(tools)].slice(0, 5),

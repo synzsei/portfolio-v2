@@ -984,9 +984,6 @@ export function Bento() {
         </main>
         <footer>
           <span>GitHub activity through {label(last)}</span>
-          <a href="/v2/">
-            3D portfolio <ArrowUpRight />
-          </a>
           <a href={github} {...ext}>
             <Brand icon={siGithub} />@{login} <ArrowUpRight />
           </a>

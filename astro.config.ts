@@ -7,17 +7,5 @@ export default defineConfig({
   devToolbar: { enabled: false },
   vite: {
     plugins: portfolio.plugins,
-    build: {
-      rolldownOptions: {
-        output: {
-          codeSplitting: {
-            groups: [
-              { name: 'three-core', test: /three\/build\/three\.core\.js/ },
-              { name: 'three-renderer', test: /three\/build\/three\.module\.js/ },
-            ],
-          },
-        },
-      },
-    },
   },
 })

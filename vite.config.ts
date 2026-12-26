@@ -15,13 +15,6 @@ function routes(server: ViteDevServer | PreviewServer, mode: 'dev' | 'hosted') {
       res.writeHead(503).end()
     }
   })
-  server.middlewares.use((req, res, next) => {
-    if (req.url?.split('?')[0] === '/v2') {
-      res.writeHead(308, { Location: req.url.replace('/v2', '/v2/') }).end()
-      return
-    }
-    next()
-  })
 }
 
 export default defineConfig({
