@@ -1,20 +1,20 @@
 ---
 import { Bento } from '../bento/Bento'
-import icon from '../bento/bento-mark.svg?url'
+import Page from '../components/Page.astro'
+import { profile } from '../data/portfolio'
 ---
-<!doctype html>
-<html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href={icon} />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta
-      name="description"
-      content="Explore Dave’s full-stack projects, tech stack, GitHub activity, and experience at Synz.dev."
-    />
-    <title>Dave • Full Stack Developer | Synz.dev</title>
-  </head>
-  <body>
-    <div id="root"><Bento client:only="react" /></div>
-  </body>
-</html>
+<Page
+  kind="ProfilePage"
+  title={`${profile.name} • ${profile.role}`}
+  description="Explore Dave’s full-stack projects, tech stack, GitHub activity, and experience, plus interactive tools and practical guides."
+>
+  <div id="root">
+    <Bento client:only="react">
+      <main slot="fallback">
+        <h1>{profile.name} • {profile.role}</h1>
+        <p>{profile.bio}</p>
+        <a href={profile.github}>GitHub</a> · <a href="/tools/">Tools</a> · <a href="/blog/">Blog</a>
+      </main>
+    </Bento>
+  </div>
+</Page>

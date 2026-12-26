@@ -9,7 +9,10 @@ const posts = await publishedPosts()
 
 <Section
   title="Blog"
-  description="Practical guides and worked examples for Synz tools."
+  seoTitle="Blog | Practical Guides and Worked Examples"
+  description="Learn how to measure, compare and plan purchases with step-by-step guides and worked examples from Synz Tools."
+  cover={posts[0]?.data.cover}
+  alt={posts[0]?.data.alt}
 >
   <div class="blog-layout">
     <div>

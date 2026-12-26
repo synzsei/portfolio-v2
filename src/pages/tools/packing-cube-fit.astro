@@ -1,12 +1,14 @@
 ---
+import Page from '../../components/Page.astro'
 import Planner from '../../tools/packing/Planner'
+import preview from '../../tools/previews/dunes.webp'
 ---
-<html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Packing Cube Fit Planner · Synz Tools</title>
-    <meta name="description" content="Measure your bag, leave space for shoes or toiletries and compare packing cube sets with a scale drawing." />
-  </head>
-  <body><Planner client:load /></body>
-</html>
+<Page
+  kind="WebApplication"
+  title="Packing Cube Fit Planner"
+  description="Measure your bag, leave space for shoes or toiletries and compare packing cube sets with a scale drawing."
+  cover={preview.src}
+  alt="Packing Cube Planner with a carry-on bag and dimension controls"
+>
+  <Planner client:load />
+</Page>

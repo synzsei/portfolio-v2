@@ -1,0 +1,67 @@
+---
+import mark from '../bento/bento-mark.svg'
+import { profile } from '../data/portfolio'
+
+interface Props {
+  title: string
+  description: string
+  cover?: string
+  alt?: string
+  kind: 'ProfilePage' | 'CollectionPage' | 'WebApplication' | 'BlogPosting'
+  published?: Date
+}
+
+const { title, description, cover, alt, kind, published } = Astro.props
+const brand = 'Synz'
+const pageTitle = `${title} · ${brand}`
+const canonical = new URL(Astro.url.pathname, Astro.site).href
+const image = new URL(cover ?? '/synz.png', Astro.site).href
+const person = {
+  '@type': 'Person', name: profile.name, jobTitle: profile.role,
+  url: Astro.site?.href, sameAs: [profile.github],
+}
+const schema = {
+  '@context': 'https://schema.org',
+  '@type': kind,
+  name: title,
+  url: canonical,
+  description,
+  image,
+  inLanguage: 'en',
+  isPartOf: { '@type': 'WebSite', name: brand, url: Astro.site?.href },
+  ...(kind === 'ProfilePage' && { mainEntity: person }),
+  ...(kind === 'BlogPosting' && {
+    headline: title, author: person, datePublished: published?.toISOString(),
+    mainEntityOfPage: canonical,
+  }),
+  ...(kind === 'WebApplication' && {
+    operatingSystem: 'Any', isAccessibleForFree: true,
+  }),
+}
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" type="image/svg+xml" href={mark.src} />
+    <title>{pageTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <meta property="og:site_name" content={brand} />
+    <meta property="og:type" content={kind === 'BlogPosting' ? 'article' : 'website'} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={image} />
+    <meta property="og:image:alt" content={alt ?? brand} />
+    {published && <meta property="article:published_time" content={published.toISOString()} />}
+    <meta name="twitter:card" content={cover ? 'summary_large_image' : 'summary'} />
+    <meta name="twitter:title" content={pageTitle} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={image} />
+    <meta name="twitter:image:alt" content={alt ?? brand} />
+    <script type="application/ld+json" set:html={JSON.stringify(schema).replace(/</g, '\\u003c')} />
+  </head>
+  <body><slot /></body>
+</html>

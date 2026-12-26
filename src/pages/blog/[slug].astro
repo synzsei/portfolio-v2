@@ -23,6 +23,8 @@ const { Content } = await render(post)
   heading={data.title}
   description={data.excerpt}
   cover={data.cover}
+  alt={data.alt}
+  published={data.date}
 >
   <a slot="heading" class="back" href="/blog/">
     <ArrowLeft size={16} /> All posts

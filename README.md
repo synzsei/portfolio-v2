@@ -43,3 +43,9 @@ Edit Markdown in `src/content/blog/` or use the optional [Pages CMS editor](http
 Use the first post as a template. Upload covers to `public/uploads/` and use a path such as `/uploads/packing-cubes.webp`. The filename sets the article URL, so keep it stable after publishing. The site derives categories, latest posts and estimated reading times from published entries.
 
 Keep Draft on while writing. Turn it off to include the post in the next build. The date controls display and ordering only. To preview locally, run `npm run dev` with Draft off locally and visit `/blog/`. Draft files committed to a public repository remain visible on GitHub.
+
+## Search and sharing
+
+Run `npm run build && npm run test:seo` to check the generated pages, sitemap, robots.txt and preview images. The production origin defaults to `https://deyv.codes`. To test another domain, export `SITE_URL` before both commands. Submit `/sitemap-index.xml` to Search Console after deployment.
+
+Use `src/components/Page.astro` with `kind="WebApplication"` for new tools. Supply a title, description, preview image path and alt text. Blog posts inherit metadata from their Markdown frontmatter. Drafts have no generated page or sitemap entry. Keep preset links on the tool route with query parameters so they share one canonical URL.
