@@ -1,5 +1,3 @@
-import { resolve } from 'node:path'
-import react from '@vitejs/plugin-react'
 import { defineConfig, type ViteDevServer, type PreviewServer } from 'vite'
 import { contributions } from './server/github.ts'
 import { visitorEndpoint } from './server/visitors.ts'
@@ -29,7 +27,6 @@ function routes(server: ViteDevServer | PreviewServer, mode: 'dev' | 'hosted') {
 export default defineConfig({
   appType: 'mpa',
   plugins: [
-    react(),
     {
       name: 'portfolio-routes',
       configurePreviewServer(server) {
@@ -40,20 +37,4 @@ export default defineConfig({
       },
     },
   ],
-  build: {
-    rolldownOptions: {
-      input: {
-        home: resolve(import.meta.dirname, 'index.html'),
-        v2: resolve(import.meta.dirname, 'v2/index.html'),
-      },
-      output: {
-        codeSplitting: {
-          groups: [
-            { name: 'three-core', test: /three\/build\/three\.core\.js/ },
-            { name: 'three-renderer', test: /three\/build\/three\.module\.js/ },
-          ],
-        },
-      },
-    },
-  },
 })

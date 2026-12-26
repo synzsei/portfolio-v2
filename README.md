@@ -1,10 +1,10 @@
 # Synz.dev
 
-[Synz.dev](https://deyv.codes/) is a React and TypeScript portfolio. The homepage uses a bento layout. The [previous 3D circuit board](https://deyv.codes/v2/) is a separate Vite entry at `/v2/`. The homepage does not load the Three.js renderer.
+[Synz.dev](https://deyv.codes/) is an Astro, React and TypeScript portfolio. The homepage uses a bento layout. The [previous 3D circuit board](https://deyv.codes/v2/) is a separate Astro page at `/v2/`. The homepage does not load the Three.js renderer.
 
 ## Run locally
 
-Use Node.js 24 and npm. Run `npm ci` and `npm run dev`. Vite prints the local address. Run `npm run lint` to check the source and `npm run build` to type-check and write the static site to `dist/`. Run `npm run preview` to serve the build.
+Use Node.js 24 and npm. Run `npm ci` and `npm run dev`. Astro prints the local address. Run `npm run lint` to check the source and `npm run build` to type-check and write the static site to `dist/`. Run `npm run preview` to serve the build.
 
 Run `npm run test:visitors` to test IP deduplication, storage and the 60-second activity window. Run `npm run bento:serve` to build both pages and serve them on port 5194.
 
@@ -28,7 +28,7 @@ A new repository uses its GitHub name, description, website, main language and t
 
 Netlify builds both pages into `dist/` and serves the [visitor function](netlify/functions/visitors.mjs) at `/api/bento/visitors`. Visible homepage tabs check in every 20 seconds. A visitor is a unique IP address since tracking began. An IP is online if it checked in during the last 60 seconds. People sharing an address count together, and changing networks can count someone twice.
 
-The function uses the platform-provided address and stores a keyed digest and last-seen time for each address in a site-wide Netlify Blobs record. The endpoint returns only totals. The record grows with unique traffic and is intended for a personal portfolio. Local Vite development and build previews use separate SQLite files in `~/.synz-bento`. Set `BENTO_DATA_DIR` to change the local storage location. Static hosting without the function cannot provide the count.
+The function uses the platform-provided address and stores a keyed digest and last-seen time for each address in a site-wide Netlify Blobs record. The endpoint returns only totals. The record grows with unique traffic and is intended for a personal portfolio. Local Astro development and build previews use separate SQLite files in `~/.synz-bento`. Set `BENTO_DATA_DIR` to change the local storage location. Static hosting without the function cannot provide the count.
 
 ## V2 navigation
 
@@ -44,7 +44,7 @@ Drag the overview with a mouse to tilt it. Larger landscape screens also have 2D
 
 The profile, projects, core technologies, and work history come from [portfolio-v2](https://github.com/synzsei/portfolio-v2). Edit [src/data/portfolio.ts](src/data/portfolio.ts) to update them. Resume opens a printable view and links to the original [résumé PDF](public/my-cv.pdf).
 
-The three newest projects appear on the Projects chip. View all shows the full list. Specialties refer to projects by `id`. The chip layouts fit nine tools and three jobs. Update the site metadata in [index.html](index.html) if you rename the portfolio.
+The three newest projects appear on the Projects chip. View all shows the full list. Specialties refer to projects by `id`. The chip layouts fit nine tools and three jobs. Update the site metadata in [index.astro](src/pages/index.astro) and [v2.astro](src/pages/v2.astro) if you rename the portfolio.
 
 ## V2 implementation
 
