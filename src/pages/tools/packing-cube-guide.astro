@@ -1,0 +1,50 @@
+---
+import Section from '../../components/Section.astro'
+import { catalog } from '../../tools/packing/catalog'
+import { searches } from '../../tools/packing/amazon'
+import { CubeImage } from '../../tools/packing/CubeImage'
+
+const advice = {
+  isolate: 'The extra-small cube can use a narrow strip beside a larger cube. Check that you have at least 11.43 cm of clear width along a 19.05 cm stretch before counting on that space.',
+  reveal: 'This trio has the same measured footprint as the standard Isolate set. If the Isolate medium was too wide, switching to Reveal won’t solve that. Try rotating it or using the two smaller pieces.',
+  compression: 'The small and medium cubes keep their standard footprints when compressed. Choose this pair when zipper clearance is the issue. Check the filled depth, especially with bulky clothing.',
+  thule: 'The compressed medium has a smaller footprint than the Eagle Creek medium, but needs more depth. Check for model 3204860 and both sizes in the listing.',
+}
+---
+<Section title="Tools" heading="Packing cube guide">
+  <p>Compare two three-piece sets and two compression pairs. Use the <a href="/tools/packing-cube-fit/">packing planner</a> to check your bag before buying.</p>
+  <p>Measurements show length × width × depth. The planner uses the larger of the published inch and centimeter values for each dimension. Compression sizes assume the cubes are zipped down.</p>
+  <p><strong>As an Amazon Associate I earn from qualifying purchases.</strong></p>
+  {catalog.flat().map(({id,name,cubes,source}) => (
+    <article id={id}>
+      <h2>{name}</h2>
+      <p>{advice[id]}</p>
+      <ul>
+        {cubes.map(({name:label,size},i)=> (
+          <li>
+            <CubeImage size={size} scale={0.02} color={['#ffc26e','#7ad2be','#b6abfa'][i]}/>
+            <b>{label}</b>
+            <div>{size.map(n=>n/100).join(' × ')} cm
+              <small>{size.map(n=>Number((n/254).toFixed(3))).join(' × ')} in</small>
+            </div>
+          </li>
+        ))}
+      </ul>
+      <a href={source}>Manufacturer dimensions ↗</a>
+      <p class="notice">Search results can include other variants. Confirm the set name and sizes before ordering.</p>
+      <a class="search" href={searches[id]} rel="sponsored noopener" target="_blank">Search Amazon (paid link) ↗</a>
+    </article>
+  ))}
+</Section>
+<style>
+  article { margin: 26px 0; padding: clamp(16px,4vw,32px); border:1px solid #deded9; border-radius:22px; background:white; scroll-margin-top:120px }
+  article:target { border-color:#974921; box-shadow:0 5px 24px #97492112 }
+  h2 {margin:0; font-size:clamp(20px,4vw,26px); line-height:1.25;letter-spacing:-.035em}
+  ul {padding:0}
+  li {display:grid;grid-template-columns:20% 10% 1fr;gap:8px;align-items:center;padding:10px 0;border-top:1px solid #eee;font-size:clamp(13px,3vw,16px)}
+  li :global(svg){width:100%;max-height:68px}
+  small {display:block;color:#575c64}
+  .notice, article a {font-size:14px}
+  a.search {display:inline-block;background:#793917;color:white;border-radius:28px;padding:11px 20px;text-decoration:none;font-weight:600}
+  a.search:hover {background:#542810}
+</style>

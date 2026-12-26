@@ -1,0 +1,41 @@
+---
+import Section from '../components/Section.astro'
+import product from '../tools/packing/carry.webp'
+import landscape from '../tools/packing/dunes.webp'
+---
+<Section title="Tools">
+  <a class="featured" href="/tools/packing-cube-fit/" style={`--landscape:url(${landscape.src})`}>
+    <div>
+      <h2>Packing Cube Planner</h2>
+      <p>Check which cubes fit around your shoes, camera or toiletries.</p>
+      <span>Plan your bag ↗</span>
+    </div>
+    <img src={product.src} width={product.width} height={product.height} alt="AI illustration of a carry-on with packing cubes" />
+  </a>
+</Section>
+<style>
+  a.featured {
+    display:flex;
+    align-items:center;
+    gap:16px;
+    background:linear-gradient(#fff7,#fff4),var(--landscape) center/cover;
+    border-radius:24px;
+    padding:clamp(20px,4vw,36px);
+    color:#442817;
+    text-decoration:none;
+    line-height:1.45;
+    box-shadow:0 8px 28px #4326160c;
+  }
+  a.featured:hover {text-decoration:none}
+  h2 {margin:0;letter-spacing:-.04em;font-weight:580}
+  span {display:inline-block;border-radius:40px;background:#974921;color:white;padding:11px 18px;font-size:14px}
+  img {width:40%;height:auto;filter:drop-shadow(0 14px 10px #41231126)}
+  @media(prefers-reduced-motion:no-preference){
+    img{transition:transform .4s}
+    a:hover img{transform:translateY(-5px)}
+  }
+  @media(max-width:600px){
+    a.featured{flex-direction:column}
+    img{width:65%}
+  }
+</style>

@@ -1,0 +1,38 @@
+---
+import { SectionHeader } from './SectionHeader'
+import '@fontsource-variable/inter'
+interface Props { title: 'Blog' | 'Tools'; heading?: string }
+const { title, heading = title } = Astro.props
+---
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{heading} · Synz</title>
+  </head>
+  <body>
+    <SectionHeader section={title} client:load />
+    <main>
+      <h1>{heading}</h1>
+      <slot />
+    </main>
+  </body>
+</html>
+<style>
+  body {
+    margin: 0;
+    --accent: #414955;
+    --soft: #f7f7f5;
+    background: var(--soft);
+    color: #25272b;
+    font: 16px/1.65 'Inter Variable', sans-serif;
+  }
+  main { max-width: 680px; margin: 7vh auto; padding: 0 6vw }
+  h1 {
+    font-size: clamp(42px, 6vw, 74px);
+    font-weight: 550;
+    letter-spacing: -.055em;
+    border-bottom: 1px solid #41495533;
+  }
+  main :global(a) { color: var(--accent) }
+</style>
