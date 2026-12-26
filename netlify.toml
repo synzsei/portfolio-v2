@@ -5,6 +5,9 @@
 [build.environment]
   NODE_VERSION = "24"
 
+[context.production.environment]
+  PUBLIC_GA_MEASUREMENT_ID = "G-VEQLXRNH1H"
+
 [functions]
   node_bundler = "esbuild"
 

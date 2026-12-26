@@ -49,3 +49,18 @@ Keep Draft on while writing. Turn it off to include the post in the next build. 
 Run `npm run build && npm run test:seo` to check the generated pages, sitemap, robots.txt and preview images. The production origin defaults to `https://deyv.codes`. To test another domain, export `SITE_URL` before both commands. Submit `/sitemap-index.xml` to Search Console after deployment.
 
 Use `src/components/Page.astro` with `kind="WebApplication"` for new tools. Supply a title, description, preview image path and alt text. Blog posts inherit metadata from their Markdown frontmatter. Drafts have no generated page or sitemap entry. Keep preset links on the tool route with query parameters so they share one canonical URL.
+
+## GA4 and affiliate clicks
+
+The public GA4 stream ID is set as `PUBLIC_GA_MEASUREMENT_ID` under `[context.production.environment]` in `netlify.toml`. Rebuild after changing it. Leave it unset in previews. Development and builds without an ID have no consent prompt or Google tag. This is separate from the portfolio visitor counter.
+
+In GA4 enhanced measurement, disable outbound clicks and history-based page changes to avoid reporting clicks twice or treating bag changes as page views. After opt-in the Google tag sends its default page view. The planner adds two events.
+
+| Event | Action | Event parameters |
+| --- | --- | --- |
+| `view_packing_plan` | Open a valid packing plan | `tool_id`, `bag_type` |
+| `affiliate_click` | Activate an Amazon result link | `tool_id`, `bag_type`, `product_id`, `merchant` |
+
+Register the four parameters as event-scoped custom dimensions in GA4 for reporting. Count only `affiliate_click` for Amazon referrals. The product ID identifies the recommended set, not a purchased item. Check orders and commissions in Amazon Associates.
+
+For a smoke test, decline cookies and confirm that Google Tag Manager never loads. Use Cookie settings to allow analytics, then open the planner and check Realtime for the plan event. Test link clicks locally with Google and Amazon requests intercepted. Inspect `window.dataLayer` for one event per activation. Confirm that changing the bag or clicking manufacturer links does not emit affiliate events.

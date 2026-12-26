@@ -1,4 +1,5 @@
 ---
+import Analytics from './Analytics.astro'
 import mark from '../bento/bento-mark.svg'
 import { profile } from '../data/portfolio'
 
@@ -63,5 +64,8 @@ const schema = {
     <meta name="twitter:image:alt" content={alt ?? brand} />
     <script type="application/ld+json" set:html={JSON.stringify(schema).replace(/</g, '\\u003c')} />
   </head>
-  <body><slot /></body>
+  <body>
+    <slot />
+    <Analytics />
+  </body>
 </html>

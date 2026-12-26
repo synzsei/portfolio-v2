@@ -549,6 +549,8 @@ export default function Planner() {
           </article>
           <button
             className="primary"
+            data-ga-event="view_packing_plan"
+            data-bag-type={bags[bag].name}
             disabled={!layout}
             onClick={() => show('Your packing plan')}
           >
@@ -648,6 +650,9 @@ export default function Planner() {
                           <div className="purchase">
                             <a
                               className="amazon-link"
+                              data-ga-event="affiliate_click"
+                              data-product-id={k.id}
+                              data-bag-type={bags[bag].name}
                               href={searches[k.id]}
                               target="_blank"
                               rel="sponsored noopener"

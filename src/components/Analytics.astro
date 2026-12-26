@@ -1,0 +1,51 @@
+---
+const id = import.meta.env.PUBLIC_GA_MEASUREMENT_ID?.trim()
+if (id && !/^G-[A-Z0-9]+$/.test(id)) throw new Error('Invalid GA4 measurement ID')
+---
+{import.meta.env.PROD && id && (
+  <div id="analytics" data-id={id} hidden>
+    <div role="region" aria-label="Analytics preferences">
+      <p>Allow Google Analytics cookies to measure page visits, packing plans and Amazon affiliate clicks?</p>
+      <button type="button" value="no">Decline</button>
+      <button type="button" value="yes">Allow</button>
+    </div>
+    <button type="button" hidden>Cookie settings</button>
+  </div>
+)}
+<script>
+  import { setupAnalytics } from './analytics'
+  const controls = document.querySelector<HTMLElement>('#analytics')
+  if (controls?.dataset.id) setupAnalytics(controls, controls.dataset.id)
+</script>
+<style>
+  #analytics {
+    position: fixed;
+    z-index: 100;
+    bottom: max(12px, env(safe-area-inset-bottom));
+    left: 12px;
+    color: #20232a;
+    font: 500 14px/1.5 system-ui, sans-serif;
+  }
+  #analytics [role="region"] {
+    background: white;
+    border-radius: 20px;
+    box-shadow: 0 5px 32px #18203328;
+    padding: 18px;
+    width: min(350px, 100vw - 24px);
+  }
+  #analytics p { margin: 0 0 12px; }
+  #analytics button {
+    font: inherit;
+    border: 1px solid #d3d6db;
+    background: white;
+    color: inherit;
+    cursor: pointer;
+    border-radius: 20px;
+    padding: 8px 18px;
+    margin-right: 4px;
+  }
+  #analytics > button { font-size: 12px; padding: 5px 10px; }
+  @media (max-width: 760px) {
+    body:has(#root) #analytics { bottom: 80px; }
+  }
+</style>
